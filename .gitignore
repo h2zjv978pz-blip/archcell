@@ -1,0 +1,77 @@
+# Created by https://www.gitignore.io/api/laravel,phpstorm
+
+### Laravel ###
+/vendor
+/node_modules
+npm-debug.log
+Homestead.yaml
+Homestead.json
+/bootstrap/compiled.php
+/log
+.env.*.php
+.env.php
+.env
+_ide_helper.php
+_ide_helper_models.php
+.phpstorm.meta.php
+composer.lock
+package-lock.json
+/public/storage
+/public/vendor
+
+
+### PhpStorm ###
+# Covers JetBrains IDEs: IntelliJ, RubyMine, PhpStorm, AppCode, PyCharm, CLion, Android Studio
+
+*.iml
+*.txt
+*.xlsx
+.styleci.yml
+.DS_Store
+.editorconfig
+.gitattributes
+
+## Directory-based project format:
+.idea/
+# if you remove the above rule, at least ignore the following:
+
+# User-specific stuff:
+# .idea/workspace.xml
+# .idea/tasks.xml
+# .idea/dictionaries
+
+# Sensitive or high-churn files:
+# .idea/dataSources.ids
+# .idea/dataSources.xml
+# .idea/sqlDataSources.xml
+# .idea/dynamic.xml
+# .idea/uiDesigner.xml
+
+# Gradle:
+# .idea/gradle.xml
+# .idea/libraries
+
+# Mongo Explorer plugin:
+# .idea/mongoSettings.xml
+
+## File-based project format:
+*.ipr
+*.iws
+
+## Plugin-specific files:
+
+# IntelliJ
+/out/
+
+# mpeltonen/sbt-idea plugin
+.idea_modules/
+
+# JIRA plugin
+atlassian-ide-plugin.xml
+
+# Crashlytics plugin (for Android Studio and IntelliJ)
+com_crashlytics_export_strings.xml
+crashlytics.properties
+crashlytics-build.properties
+composer.lock
+*.lock
