@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Helpers;
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+
+class Utils
+{
+    public static function extractMapEmbedLink($link)
+    {
+        $p = 'https://www.google.com/maps';
+        $p_start = strpos($link, $p);
+        $str = null;
+
+        if ($p_start !== false) {
+            $str = substr($link, $p_start);
+        }
+
+        $p_end = strpos($str, '"');
+
+        if ($p_end !== false) {
+            $str = substr($str, 0, $p_end);
+        }
+
+        return $str;
+    }
+
+    public static function getWordCount($text)
+    {
+        $text = self::getPlainText($text);
+
+        return str_word_count($text);
+    }
+
+    public static function getReadingTime($text)
+    {
+        return ceil(self::getWordCount($text) / 150);
+    }
+
+    public static function getPlainText($text)
+    {
+        return strip_tags($text);
+    }
+
+    public static function getUserLevel($role)
+    {
+
+    }
+
+    public static function getBookUrl($book)
+    {
+        if ($book->prop('book_url')) {
+            return $book->prop('book_url');
+        }
+        elseif ($book->prop('book_pdf')) {
+            return asset('storage/doc/' . $book->prop('book_pdf'));
+        }
+
+        return '';
+    }
+
+    public static function getBookReaderUrl($book)
+    {
+        $book_url = self::getBookUrl($book);
+
+        if (Str::contains($book_url, '.pdf')) {
+            return self::getGDriveReadUrl($book_url);
+        }
+
+        return $book_url;
+    }
+
+    public static function getGDriveReadUrl($pdf_url): string
+    {
+        return "https://docs.google.com/viewerng/viewer?url={$pdf_url}";
+    }
+
+    public static function getContentLang()
+    {
+        if (!Route::is('backend*') && (request()->has('lang') || session()->has('content_lang'))) {
+            return request('lang', null) ?? session()->get('content_lang');
+        }
+
+        return 'en';
+    }
+
+    public static function lingual($values)
+    {
+        $content_lang = self::getContentLang();
+
+        return $content_lang == 'bn' ? ($values[1] ?? $values[0] ?? '') : $values[0];
+    }
+
+    public static function langSwitchUrl($lang)
+    {
+        return request()->fullUrlWithQuery(['lang' => $lang]);
+    }
+
+    public static function isYouTubeVideo($video)
+    {
+        return !Str::endsWith($video, '.mp4');
+    }
+
+    public static function getNavItems()
+    {
+        return [
+            'home'          => ['label' => ['HOME', 'হোম'], 'href' => route('home')],
+            'projects'      => ['label' => ['PROJECTS', 'প্রজেক্ট'], 'href' => route('home') . '#projects'],
+            'video'         => ['label' => ['VIDEO', 'ভিডিও'], 'href' => route('video')],
+            'about'         => ['label' => ['ABOUT', 'আমাদের সম্পর্কে'], 'href' => route('about-us')],
+            'services'      => ['label' => ['SERVICES', 'সেবা'], 'href' => route('home') . '#services'],
+            'publications'  => ['label' => ['PUBLICATIONS', 'প্রকাশনা'], 'href' => route('blogs.index')],
+            'team'          => ['label' => ['TEAM', 'টিম'], 'href' => route('team-members.index')],
+            'seismic'       => ['label' => ['SEISMIC INTELLIGENCE', 'সিসমিক ইন্টেলিজেন্স'], 'href' => route('seismic-dashboard')],
+            'contact'       => ['label' => ['CONTACT', 'যোগাযোগ'], 'href' => route('contact')],
+        ];
+    }
+
+    public static function getOrderedNavItems($navOrder)
+    {
+        $navItems = self::getNavItems();
+        $navOrder = !empty($navOrder) ? $navOrder : array_keys($navItems);
+        $navOrder = array_unique(array_merge($navOrder, array_keys($navItems)));
+
+        return collect($navOrder)
+            ->filter(fn ($key) => isset($navItems[$key]))
+            ->mapWithKeys(fn ($key) => [$key => $navItems[$key]]);
+    }
+
+    public static function hexToRgb($hex)
+    {
+        $hex = ltrim($hex, '#');
+
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+
+        return implode(', ', [
+            hexdec(substr($hex, 0, 2)),
+            hexdec(substr($hex, 2, 2)),
+            hexdec(substr($hex, 4, 2)),
+        ]);
+    }
+
+    public static function extractYouTubeId($url)
+    {
+        $pattern =
+            '%^# Match any YouTube URL
+            (?:https?://)?
+            (?:www\.)?
+            (?: 
+                youtu\.be/
+                | youtube\.com
+                (?:
+                    /embed/
+                    | /v/
+                    | .*v=
+                )
+            )
+            ([\w-]{11}) %x';
+
+        if (preg_match($pattern, $url, $matches)) {
+            return $matches[1];
+        }
+
+        return null;
+    }
+}

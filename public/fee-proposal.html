@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultancy Fee Proposal â arch_CELL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --paper:#FBFAF7;
+    --ink:#1B2A4A;
+    --ink-soft:#475266;
+    --muted:#8A8474;
+    --rule:#DcD6C9;
+    --blueprint:#345BA8;
+    --green:#2E7D5B;
+    --amber:#FFF1B8;
+    --amber-line:#E4C95B;
+    --panel:#FFFFFF;
+    --display:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--body);line-height:1.55;
+    background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+    background-size:28px 28px;background-position:-1px -1px;
+  }
+  .sheet{max-width:880px;margin:0 auto;padding:28px 18px 72px}
+  .doc{background:var(--panel);border:1px solid var(--ink);box-shadow:14px 14px 0 rgba(27,42,74,.07)}
+
+  /* Header / letterhead */
+  header{padding:0}
+  .letterhead{display:block;width:100%;height:auto;border-bottom:2px solid var(--ink)}
+  .lh-meta{display:flex;justify-content:space-between;align-items:baseline;padding:18px 34px 0;gap:16px;flex-wrap:wrap}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--blueprint);margin:0}
+  .lh-date{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em}
+  .date-input{font-family:var(--mono);font-size:11px;color:var(--ink-soft);background:none;border:none;border-bottom:1px solid var(--rule);padding:1px 0;letter-spacing:.02em;cursor:pointer}
+  .date-input:focus{outline:none;border-color:var(--blueprint);color:var(--ink)}
+
+  section{padding:26px 34px;border-bottom:1px solid var(--rule)}
+  .sec-label{display:flex;align-items:baseline;gap:10px;margin:0 0 18px}
+  .sec-no{font-family:var(--mono);font-size:11px;color:var(--blueprint);letter-spacing:.1em}
+  .sec-title{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.02em;text-transform:uppercase;margin:0}
+
+  /* Project fields */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  label{font-size:11.5px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  input[type=text],input[type=number],textarea{
+    font-family:var(--body);font-size:15px;color:var(--ink);
+    border:none;border-bottom:1.5px solid var(--rule);background:transparent;
+    padding:7px 2px;width:100%;transition:border-color .15s;
+  }
+  input:focus,textarea:focus{outline:none;border-color:var(--blueprint)}
+  textarea{border:1.5px solid var(--rule);border-radius:0;padding:10px;resize:vertical;min-height:84px}
+  textarea:focus{border-color:var(--blueprint)}
+
+  /* Fee schedule */
+  .schedule{width:100%;border-collapse:collapse;font-size:14px}
+  .schedule th{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);font-weight:500;text-align:left;padding:0 8px 10px;border-bottom:1.5px solid var(--ink)
+  }
+  .schedule th.num,.schedule td.num{text-align:right;font-family:var(--mono)}
+  .schedule td{padding:13px 8px;border-bottom:1px dashed var(--rule);vertical-align:middle}
+  .row.off{opacity:.4}
+  .row.off .scope-name{text-decoration:line-through}
+  .scope-name{font-weight:500}
+  .scope-desc{display:block;font-size:11.5px;color:var(--muted);font-family:var(--body);margin-top:1px}
+  /* checkbox */
+  .tick{appearance:none;-webkit-appearance:none;width:19px;height:19px;border:1.5px solid var(--ink);background:var(--panel);cursor:pointer;position:relative;flex:0 0 auto;border-radius:0}
+  .tick:checked{background:var(--ink)}
+  .tick:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--paper);border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .tick:focus-visible{outline:2px solid var(--blueprint);outline-offset:2px}
+  /* editable rate cell */
+  .rate-cell{position:relative}
+  .rate-input{
+    font-family:var(--mono);font-size:13.5px;text-align:right;width:88px;
+    background:var(--amber);border:1px solid var(--amber-line);border-bottom:1px solid var(--amber-line);
+    padding:5px 7px;color:var(--ink);
+  }
+  .rate-input:focus{outline:none;border-color:var(--blueprint);background:#fff8de}
+  .line-fee{font-weight:600;font-size:14px}
+  .editable-hint{font-family:var(--mono);font-size:10px;color:var(--amber-line);letter-spacing:.05em;margin-top:8px;display:flex;align-items:center;gap:6px}
+  .swatch{width:11px;height:11px;background:var(--amber);border:1px solid var(--amber-line);display:inline-block}
+
+  .addrow{margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--blueprint);background:none;border:1px dashed var(--blueprint);padding:8px 12px;cursor:pointer;letter-spacing:.04em}
+  .addrow:hover{background:#f1f5fd}
+  .unit{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:4px}
+  .basis{font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;color:var(--blueprint);background:none;border:1px solid var(--rule);padding:2px 5px;margin-left:7px;cursor:pointer;vertical-align:middle}
+  .basis:hover{border-color:var(--blueprint);background:#f1f5fd}
+  .basis:focus-visible{outline:2px solid var(--blueprint);outline-offset:1px}
+
+  /* Timeline */
+  .phase-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--rule)}
+  .phase-row .pname{flex:1;font-size:14px;font-weight:500}
+  .wk-input{font-family:var(--mono);font-size:13px;text-align:right;width:56px;background:var(--amber);border:1px solid var(--amber-line);padding:5px 7px;color:var(--ink)}
+  .wk-input:focus{outline:none;border-color:var(--blueprint);background:#fff8de}
+  .bar{height:24px;display:flex;margin:20px 0 6px;border:1px solid var(--ink);background:var(--paper)}
+  .bar span{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9.5px;color:#fff;overflow:hidden;white-space:nowrap;border-right:1px solid var(--paper);min-width:0}
+  .bar span:last-child{border-right:none}
+  .total-wk{font-family:var(--body);font-size:13px;color:var(--ink-soft);margin:10px 0 0}
+  .total-wk b{font-family:var(--display);font-size:15px;color:var(--ink)}
+
+  /* Payment schedule */
+  .pay{width:100%;border-collapse:collapse;font-size:14px}
+  .pay th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:0 8px 10px;border-bottom:1.5px solid var(--ink)}
+  .pay th.num,.pay td.num{text-align:right;font-family:var(--mono)}
+  .pay td{padding:12px 8px;border-bottom:1px dashed var(--rule)}
+  .pct-input{font-family:var(--mono);font-size:13px;text-align:right;width:52px;background:var(--amber);border:1px solid var(--amber-line);padding:5px 7px;color:var(--ink)}
+  .pct-input:focus{outline:none;border-color:var(--blueprint);background:#fff8de}
+  .pay tfoot td{padding:13px 8px 0;font-family:var(--mono);font-weight:600;border-top:1.5px solid var(--ink)}
+  .pay-warn{color:#B5462F}
+
+  /* Account details */
+  .acct{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+  .acct .arow{display:flex;flex-direction:column;gap:3px;padding:11px 0;border-bottom:1px dashed var(--rule)}
+  .acct .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .acct .v{font-size:14.5px;font-weight:500;color:var(--ink);font-family:var(--mono)}
+  .acct .v.ph{color:var(--muted);font-style:italic;font-weight:400}
+  @media(max-width:620px){.acct{grid-template-columns:1fr}}
+
+  /* Notes */
+  .notes{margin:0;padding:0;list-style:none;counter-reset:n}
+  .notes li{position:relative;padding:0 0 14px 32px;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+  .notes li:last-child{padding-bottom:0}
+  .notes li::before{counter-increment:n;content:counter(n,decimal-leading-zero);position:absolute;left:0;top:1px;font-family:var(--mono);font-size:11px;color:var(--blueprint);letter-spacing:.04em}
+
+  /* Summary */
+  .summary{background:var(--ink);color:var(--paper);padding:26px 34px}
+  .summary .sec-title,.summary .sec-no{color:#aeb8d0}
+  .sum-line{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12);font-family:var(--mono);font-size:14px}
+  .sum-line .k{color:#c3cadb;letter-spacing:.04em}
+  .disc-input{font-family:var(--mono);width:62px;background:var(--amber);border:1px solid var(--amber-line);color:var(--ink);text-align:right;padding:3px 6px;font-size:13px}
+  .net{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-top:8px}
+  .net .k{font-family:var(--display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#aeb8d0}
+  .net .v{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.01em;color:#fff}
+  .net .v.flash{animation:flash .5s ease}
+  @keyframes flash{0%{color:var(--green)}100%{color:#fff}}
+  .vat-note{font-size:11.5px;color:#8e98b3;margin:12px 0 0;font-family:var(--body)}
+
+  /* Feedback */
+  .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .choice{border:1.5px solid var(--rule);padding:14px 12px;cursor:pointer;text-align:left;background:var(--panel);transition:all .15s}
+  .choice:hover{border-color:var(--ink-soft)}
+  .choice input{position:absolute;opacity:0}
+  .choice .ch-title{font-family:var(--display);font-weight:600;font-size:14px;display:block}
+  .choice .ch-sub{font-size:11.5px;color:var(--muted);margin-top:3px;display:block}
+  .choice.sel{border-color:var(--ink);background:#f6f8fc}
+  .choice.sel.approve{border-color:var(--green);background:#eef7f1}
+  .choice .ch-title::before{content:"â ";color:var(--muted)}
+  .choice.sel .ch-title::before{content:"â ";color:var(--ink)}
+  .choice.sel.approve .ch-title::before{color:var(--green)}
+
+  /* Actions */
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+  .btn{font-family:var(--display);font-weight:600;font-size:14.5px;letter-spacing:.01em;padding:14px 22px;border:1.5px solid var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:9px;transition:transform .08s,background .15s;text-decoration:none}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:2px solid var(--blueprint);outline-offset:2px}
+  .btn-primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn-primary:hover{background:#27674b}
+  .btn-ghost{background:var(--panel);color:var(--ink)}
+  .btn-ghost:hover{background:#f3f1ea}
+  .toast{font-family:var(--mono);font-size:12.5px;color:var(--green);margin-top:14px;min-height:18px}
+
+  footer{padding:20px 34px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  footer a{color:var(--blueprint);text-decoration:none}
+
+  @media(max-width:620px){
+    body{background-size:18px 18px}
+    .sheet{padding:8px 6px 32px}
+    section,.summary,footer{padding:14px 16px}
+    .lh-meta{padding:10px 16px 0;gap:6px}
+    .letterhead{max-height:80px;object-fit:cover;object-position:center}
+    .sec-label{margin-bottom:10px;gap:6px;flex-wrap:wrap}
+    .sec-title{font-size:12.5px}
+    .sec-toggle{font-size:9px;padding:3px 8px}
+    .grid{grid-template-columns:1fr;gap:10px 14px}
+    label{font-size:10px}
+    input[type=text],input[type=number],textarea{font-size:13.5px;padding:5px 2px}
+    textarea{min-height:64px;padding:8px}
+    .choices{grid-template-columns:1fr;gap:7px;margin-bottom:12px}
+    .choice{padding:9px 10px}
+    .choice .ch-title{font-size:13px}
+    .choice .ch-sub{font-size:10.5px}
+    .schedule td,.pay td{padding:8px 4px}
+    .schedule th,.pay th{padding:0 4px 6px;font-size:9.5px}
+    .rate-cell{white-space:normal;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+    input.rate-input{width:62px;font-size:12px;padding:4px 5px}
+    input.wk-input,input.pct-input{width:42px;font-size:12px;padding:4px 5px}
+    .basis{margin-left:0}
+    .line-fee{font-size:12.5px}
+    .row-actions{flex-wrap:wrap;gap:8px;margin-top:4px}
+    .scope-toggle,.row-hide{font-size:9.5px}
+    .editable-hint{font-size:9px}
+    .hi-chip{font-size:10px;padding:4px 8px}
+    .net .v{font-size:22px}
+    .net .k{font-size:11px}
+    .sum-line{font-size:12.5px;padding:6px 0}
+    .schedule th.col-rate{white-space:nowrap}
+    .scope-desc{display:none}
+    .sd-list{columns:1}
+    .doc{box-shadow:5px 5px 0 rgba(27,42,74,.07)}
+    .actions{gap:8px}
+    .btn{padding:11px 16px;font-size:13px}
+    .notes li{padding:0 0 10px 26px;font-size:12.5px}
+    .acct .arow{padding:7px 0}
+    .acct .v{font-size:13px}
+  }
+  /* Hide interactive-only chrome while rendering the PDF snapshot */
+  body.exporting{background:#fff}
+  body.exporting .sec-toggle,
+  body.exporting .addrow,
+  body.exporting #addMilestone,
+  body.exporting .row-hide,
+  body.exporting .scope-toggle,
+  body.exporting .hidden-items,
+  body.exporting .editable-hint,
+  body.exporting .actions,
+  body.exporting .toast,
+  body.exporting .ms-del{display:none!important}
+  body.exporting input[type=text],
+  body.exporting input[type=number],
+  body.exporting textarea,
+  body.exporting input.rate-input,
+  body.exporting input.wk-input,
+  body.exporting input.pct-input,
+  body.exporting input.ms-name{border:none!important;background:transparent!important}
+  body.exporting .doc{box-shadow:none}
+
+  @media print{
+    body{background:#fff}
+    .sheet{padding:0;max-width:100%}
+    .doc{box-shadow:none}
+    .sec-toggle,.addrow,#addMilestone,.row-hide,.scope-toggle,.hidden-items,.editable-hint,.actions,.toast,.ms-del{display:none!important}
+    input[type=text],input[type=number],textarea{border:none!important}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact}
+    section,.summary,footer{break-inside:avoid}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sheet">
+ <div class="doc">
+
+  <header>
+<img class="letterhead" src="LETTERHEAD_BASE64_PLACEHOLDER" alt="arch_CELL Design Development â Dhaka, Chittagong & Bandarban offices">
+    <div class="lh-meta">
+      <p class="eyebrow">Professional Fee Proposal</p>
+      <div class="lh-date">Date <input type="date" id="docDate" class="date-input" aria-label="Proposal date"> Â· Ref ââ/2026</div>
+    </div>
+  </header>
+
+  <!-- 01 Project -->
+  <section>
+    <div class="sec-label"><span class="sec-no">01</span><h2 class="sec-title">Project details</h2></div>
+    <div class="grid">
+      <div class="field full">
+        <label for="proj">Project name</label>
+        <input type="text" id="proj" placeholder="e.g. Residence at Cantonment">
+      </div>
+      <div class="field">
+        <label for="client">Client name</label>
+        <input type="text" id="client" placeholder="Your name or organization">
+      </div>
+      <div class="field">
+        <label for="loc">Location</label>
+        <input type="text" id="loc" placeholder="e.g. Banani, Dhaka">
+      </div>
+      <div class="field full">
+        <label for="area">Total built area (sq ft)</label>
+        <input type="number" id="area" min="0" step="1" value="5000">
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 Scope & fees -->
+  <section>
+    <div class="sec-label"><span class="sec-no">02</span><h2 class="sec-title">Scope &amp; fee schedule</h2></div>
+    <table class="schedule" id="schedule">
+      <thead>
+        <tr>
+          <th style="width:30px"></th>
+          <th>Consultancy scope</th>
+          <th class="num col-rate">Rate / fee</th>
+          <th class="num">Fee Â· BDT</th>
+        </tr>
+      </thead>
+      <tbody id="scopeBody"><!-- rows injected --></tbody>
+    </table>
+    <button class="addrow" id="addLump">+ Add a fixed-fee item (survey, model, etc.)</button>
+    <div class="editable-hint"><span class="swatch"></span> Highlighted cells are editable â adjust rates to match the quoted figures.</div>
+  </section>
+
+  <!-- 03 Summary -->
+  <div class="summary">
+    <div class="sec-label"><span class="sec-no">03</span><h2 class="sec-title">Fee summary</h2></div>
+    <div class="sum-line"><span class="k">Gross professional fee</span><span class="v" id="gross">à§³ 0</span></div>
+    <div class="sum-line">
+      <span class="k">Discount <input type="number" class="disc-input" id="disc" value="0" min="0" max="100" step="1">%</span>
+      <span class="v" id="discAmt">â à§³ 0</span>
+    </div>
+    <div class="net"><span class="k">Net fee payable<br><span style="font-size:9px;letter-spacing:.08em;color:#8e98b3;text-transform:none;font-family:var(--mono)">(Excl. VAT &amp; Tax)</span></span><span class="v" id="net">à§³ 0</span></div>
+    <p class="vat-note">Net fee is exclusive of applicable VAT &amp; Tax, charged at prevailing government rates. Reimbursable expenses (printing, travel, statutory fees) are billed at actuals.</p>
+  </div>
+
+  <!-- 04 Drawing preparation time -->
+  <section>
+    <div class="sec-label"><span class="sec-no">04</span><h2 class="sec-title">Drawing preparation &amp; delivery time</h2></div>
+    <div id="phaseList"></div>
+    <div class="bar" id="phaseBar"></div>
+    <p class="total-wk">Estimated total: <b id="totalWk">0 weeks</b> from signing and advance payment.</p>
+    <div class="editable-hint"><span class="swatch"></span> Durations are editable and run in sequence â phases may overlap in practice, shortening the total.</div>
+  </section>
+
+  <!-- 05 Payment schedule -->
+  <section>
+    <div class="sec-label"><span class="sec-no">05</span><h2 class="sec-title">Payment schedule</h2></div>
+    <table class="pay" id="payTable">
+      <thead><tr><th>Milestone</th><th class="num">Share</th><th class="num">Amount Â· BDT</th></tr></thead>
+      <tbody id="payBody"><!-- rows injected --></tbody>
+      <tfoot><tr><td>Total <span style="font-family:var(--mono);font-size:9.5px;color:var(--muted);text-transform:none;letter-spacing:.04em">(Excl. VAT &amp; Tax)</span></td><td class="num" id="payPctTotal">0%</td><td class="num" id="payAmtTotal">à§³ 0</td></tr></tfoot>
+    </table>
+    <p class="vat-note" id="payNote" style="color:var(--muted)">Amounts are calculated on the net fee and update with the scope above. Percentages are editable and should total 100%.</p>
+  </section>
+
+  <!-- 06 Account details -->
+  <section>
+    <div class="sec-label"><span class="sec-no">06</span><h2 class="sec-title">Account &amp; remittance details</h2></div>
+    <div class="acct" id="acct">
+      <div class="arow"><span class="k">Account name</span><span class="v" data-acct="name">arch_CELL</span></div>
+      <div class="arow"><span class="k">Bank</span><span class="v ph" data-acct="bank">[ Bank name ]</span></div>
+      <div class="arow"><span class="k">Branch</span><span class="v ph" data-acct="branch">[ Branch ]</span></div>
+      <div class="arow"><span class="k">Account number</span><span class="v ph" data-acct="number">[ A/C number ]</span></div>
+      <div class="arow"><span class="k">Routing number</span><span class="v ph" data-acct="routing">[ Routing no. ]</span></div>
+      <div class="arow"><span class="k">SWIFT (international)</span><span class="v ph" data-acct="swift">[ SWIFT code ]</span></div>
+      <div class="arow"><span class="k">bKash / Nagad</span><span class="v ph" data-acct="mfs">[ Mobile number ]</span></div>
+      <div class="arow"><span class="k">Payment reference</span><span class="v" id="acctRef">Project name / proposal ref</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="copyAcct">Copy account details</button>
+    </div>
+    <p class="vat-note" style="color:var(--muted)">Use the project name as your payment reference, and email the deposit slip to info@archcellbd.com to confirm each milestone.</p>
+  </section>
+
+  <!-- 07 Notes -->
+  <section>
+    <div class="sec-label"><span class="sec-no">07</span><h2 class="sec-title">Notes</h2></div>
+    <ol class="notes">
+      <li>The client will bear all financial expenditure for mobilization toward the Authority Approval fee, along with all applicable government fees.</li>
+      <li>For any violation of the approval authority law imposed under the Building Construction Act, if caused by the client, the client shall bear all responsibilities and liabilities arising from their own decisions and interest.</li>
+    </ol>
+  </section>
+
+  <!-- 08 Feedback -->
+  <section>
+    <div class="sec-label"><span class="sec-no">08</span><h2 class="sec-title">Your response</h2></div>
+    <div class="choices" id="choices">
+      <label class="choice approve" data-val="Approved"><input type="radio" name="resp"><span class="ch-title">Approve</span><span class="ch-sub">Happy to proceed as proposed.</span></label>
+      <label class="choice" data-val="Approve with changes"><input type="radio" name="resp"><span class="ch-title">Approve with changes</span><span class="ch-sub">Mostly good â minor edits noted below.</span></label>
+      <label class="choice" data-val="Let's discuss"><input type="radio" name="resp"><span class="ch-title">Let's discuss</span><span class="ch-sub">I'd like to talk it through first.</span></label>
+    </div>
+    <div class="field full">
+      <label for="comment">Comments for arch_CELL</label>
+      <textarea id="comment" placeholder="Anything you'd like changed, clarified, or addedâ¦"></textarea>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" id="sendWa" href="#" target="_blank" rel="noopener noreferrer">Send via WhatsApp</a>
+      <button class="btn btn-ghost" id="copyBtn">Copy summary</button>
+      <button class="btn btn-ghost" id="mailBtn">Email instead</button>
+      <button class="btn btn-ghost" id="exportPdf">Export to PDF</button>
+    </div>
+    <p class="vat-note" style="color:var(--muted)">If WhatsApp doesn't open here, message us directly at <a id="waPlain" href="#" target="_blank" rel="noopener" style="color:var(--blueprint);text-decoration:none">+880 1711-034941</a>, or use âCopy summaryâ and paste it into WhatsApp.</p>
+    <p class="toast" id="toast"></p>
+  </section>
+
+  <footer>
+    <span>This proposal is confidential and valid for 30 days from the date above.</span>
+    <span>Â© arch_CELL Design Development</span>
+  </footer>
+
+ </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var WA_NUMBER = "8801711034941";
+  var EMAIL = "info@archcellbd.com";
+
+  // Default scopes â SAMPLE rates (à§³/sft). Firm should replace with quoted figures.
+  // mode: lump=false -> à§³/sft (fee = rate Ã area); lump=true -> fixed BDT amount.
+  var scopes = [
+    {name:"Architectural Design", desc:"Concept to construction drawings", rate:40, fixed:0, on:true, lump:false},
+    {name:"Approval Authority Sheet Drawings", desc:"Submission drawings for RAJUK / authority approval", rate:6, fixed:0, on:false, lump:false},
+    {name:"Structural Design", desc:"Seismic-aware structural engineering", rate:25, fixed:0, on:true, lump:false},
+    {name:"Soil Test", desc:"Geotechnical boring, lab testing & report", rate:0, fixed:50000, on:false, lump:true},
+    {name:"Electrical Design", desc:"Power, lighting & low-voltage layouts", rate:15, fixed:0, on:false, lump:false},
+    {name:"Plumbing Design", desc:"Water supply, sanitary & drainage", rate:14, fixed:0, on:false, lump:false},
+    {name:"Fire Fighting Design", desc:"Detection, sprinkler & suppression layout", rate:10, fixed:0, on:false, lump:false},
+    {name:"Interior Design", desc:"Layouts, finishes & detailing", rate:35, fixed:0, on:true, lump:false},
+    {name:"Landscape Design", desc:"Softscape, hardscape & water", rate:18, fixed:0, on:false, lump:false},
+    {name:"Billboard / Signage Design", desc:"Signage & billboard concept and detailing", rate:0, fixed:25000, on:false, lump:true},
+    {name:"Net-Zero / Green Design", desc:"Energy, water, carbon & material loops", rate:15, fixed:0, on:false, lump:false},
+    {name:"Cost Estimate / BOQ", desc:"Detailed bill of quantities & cost estimate", rate:8, fixed:0, on:false, lump:false},
+    {name:"Building Assessment", desc:"Structural condition & safety assessment", rate:8, fixed:0, on:false, lump:false},
+    {name:"Project Management", desc:"Concept-to-handover supervision", rate:20, fixed:0, on:false, lump:false},
+    {name:"Site Supervision", desc:"Periodic construction-stage site visits & quality checks", rate:12, fixed:0, on:false, lump:false}
+  ];
+
+  // Drawing preparation phases (weeks, editable)
+  var phases = [
+    {name:"Concept Design", wk:3},
+    {name:"Design Development", wk:4},
+    {name:"Working / Construction Drawings", wk:6},
+    {name:"Tender Documents / BOQ", wk:3}
+  ];
+  var phaseColors = ['#345BA8','#2E7D5B','#1B2A4A','#8A8474','#B5462F'];
+
+  // Payment milestones (% of net fee, editable)
+  var milestones = [
+    {name:"On signing (mobilization advance)", pct:20},
+    {name:"On concept design approval", pct:20},
+    {name:"On design development", pct:20},
+    {name:"On working drawings", pct:25},
+    {name:"On completion / handover", pct:15}
+  ];
+
+  // Firm account details â fill these in once; blanks show as placeholders to the client.
+  var ACCOUNT = {
+    name:    "arch_CELL",
+    bank:    "",   // e.g. "BRAC Bank Ltd."
+    branch:  "",   // e.g. "Banani Branch, Dhaka"
+    number:  "",   // e.g. "1234 5678 9012 34"
+    routing: "",   // 9-digit bank routing number
+    swift:   "",   // for international transfers
+    mfs:     ""    // bKash / Nagad number
+  };
+
+  var body = document.getElementById('scopeBody');
+  var areaEl = document.getElementById('area');
+  var discEl = document.getElementById('disc');
+
+  // South-Asian (lakh/crore) number grouping: 956000 -> 9,56,000
+  function groupBD(n){
+    n = Math.round(n);
+    var s = String(Math.abs(n));
+    if(s.length <= 3) return (n<0?'-':'')+s;
+    var last3 = s.slice(-3);
+    var rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+    return (n<0?'-':'') + rest + "," + last3;
+  }
+  function taka(n){ return "à§³ " + groupBD(n); }
+
+  function area(){ return Math.max(0, parseFloat(areaEl.value) || 0); }
+
+  function render(){
+    body.innerHTML = "";
+    scopes.forEach(function(s, i){
+      var fee = s.lump ? s.fixed : s.rate * area();
+      var rateCell = s.lump
+        ? '<input type="number" class="rate-input" data-i="'+i+'" data-field="fixed" value="'+s.fixed+'" min="0" step="1000" aria-label="Fixed fee for '+s.name+'"><span class="unit">fixed</span>'+
+          '<button type="button" class="basis" data-i="'+i+'" title="Switch to per-sft rate">â /sft</button>'
+        : '<input type="number" class="rate-input" data-i="'+i+'" data-field="rate" value="'+s.rate+'" min="0" step="1" aria-label="Rate for '+s.name+'"><span class="unit">à§³/sft</span>'+
+          '<button type="button" class="basis" data-i="'+i+'" title="Switch to fixed lump-sum fee">â fixed</button>';
+      var tr = document.createElement('tr');
+      tr.className = "row" + (s.on ? "" : " off");
+      tr.innerHTML =
+        '<td><input type="checkbox" class="tick" '+(s.on?'checked':'')+' data-i="'+i+'" aria-label="Include '+s.name+'"></td>'+
+        '<td><span class="scope-name">'+s.name+'</span><span class="scope-desc">'+s.desc+'</span></td>'+
+        '<td class="num rate-cell">'+rateCell+'</td>'+
+        '<td class="num line-fee" data-fee="'+i+'">'+ (s.on ? taka(fee) : 'â') +'</td>';
+      body.appendChild(tr);
+    });
+    bindRows();
+    totals();
+  }
+
+  function bindRows(){
+    body.querySelectorAll('.tick').forEach(function(c){
+      c.addEventListener('change', function(){ scopes[+this.dataset.i].on = this.checked; render(); });
+    });
+    body.querySelectorAll('.rate-input').forEach(function(r){
+      r.addEventListener('input', function(){
+        var i = +this.dataset.i, field = this.dataset.field;
+        scopes[i][field] = Math.max(0, parseFloat(this.value)||0);
+        refreshLineFees(); totals();
+      });
+    });
+    body.querySelectorAll('.basis').forEach(function(b){
+      b.addEventListener('click', function(){
+        var s = scopes[+this.dataset.i];
+        if(!s.lump){ if(!s.fixed) s.fixed = Math.round(s.rate * area()); s.lump = true; }
+        else { s.lump = false; }
+        render();
+      });
+    });
+  }
+
+  function refreshLineFees(){
+    scopes.forEach(function(s,i){
+      var cell = body.querySelector('[data-fee="'+i+'"]');
+      if(!cell) return;
+      var fee = s.lump ? s.fixed : s.rate * area();
+      cell.textContent = s.on ? taka(fee) : 'â';
+    });
+  }
+
+  function grossFee(){
+    return scopes.reduce(function(sum,s){
+      if(!s.on) return sum;
+      return sum + (s.lump ? s.fixed : s.rate * area());
+    },0);
+  }
+
+  function netFee(){
+    var gross = grossFee();
+    var d = Math.min(100, Math.max(0, parseFloat(discEl.value)||0));
+    return gross - gross * d/100;
+  }
+
+  function totals(){
+    var gross = grossFee();
+    var d = Math.min(100, Math.max(0, parseFloat(discEl.value)||0));
+    var discAmt = gross * d/100;
+    var net = gross - discAmt;
+    document.getElementById('gross').textContent = taka(gross);
+    document.getElementById('discAmt').textContent = "â " + taka(discAmt);
+    var netEl = document.getElementById('net');
+    netEl.textContent = taka(net);
+    netEl.classList.remove('flash'); void netEl.offsetWidth; netEl.classList.add('flash');
+    refreshPay();
+  }
+
+  /* ---- Drawing preparation timeline ---- */
+  function renderPhases(){
+    var list = document.getElementById('phaseList'); list.innerHTML = "";
+    phases.forEach(function(p,i){
+      var d = document.createElement('div'); d.className = "phase-row";
+      d.innerHTML = '<span class="pname">'+p.name+'</span>'+
+        '<input type="number" class="wk-input" data-i="'+i+'" value="'+p.wk+'" min="0" step="1" aria-label="Weeks for '+p.name+'"><span class="unit">weeks</span>';
+      list.appendChild(d);
+    });
+    list.querySelectorAll('.wk-input').forEach(function(w){
+      w.addEventListener('input', function(){ phases[+this.dataset.i].wk = Math.max(0, parseFloat(this.value)||0); renderBar(); });
+    });
+    renderBar();
+  }
+  function renderBar(){
+    var total = phases.reduce(function(a,p){return a+p.wk;},0);
+    var bar = document.getElementById('phaseBar'); bar.innerHTML = "";
+    phases.forEach(function(p,i){
+      if(p.wk<=0) return;
+      var seg = document.createElement('span');
+      seg.style.flex = p.wk;
+      seg.style.background = phaseColors[i % phaseColors.length];
+      seg.textContent = p.wk + "w";
+      seg.title = p.name + " â " + p.wk + " weeks";
+      bar.appendChild(seg);
+    });
+    document.getElementById('totalWk').textContent = total + (total===1 ? " week" : " weeks");
+  }
+
+  /* ---- Payment schedule ---- */
+  function renderPay(){
+    var b = document.getElementById('payBody'); b.innerHTML = "";
+    milestones.forEach(function(m,i){
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>'+m.name+'</td>'+
+        '<td class="num"><input type="number" class="pct-input" data-i="'+i+'" value="'+m.pct+'" min="0" max="100" step="1" aria-label="Percent for '+m.name+'">%</td>'+
+        '<td class="num" data-pay="'+i+'">à§³ 0</td>';
+      b.appendChild(tr);
+    });
+    b.querySelectorAll('.pct-input').forEach(function(p){
+      p.addEventListener('input', function(){ milestones[+this.dataset.i].pct = Math.max(0, parseFloat(this.value)||0); refreshPay(); });
+    });
+    refreshPay();
+  }
+  function refreshPay(){
+    var net = netFee(), totalPct = 0, totalAmt = 0;
+    var b = document.getElementById('payBody'); if(!b) return;
+    milestones.forEach(function(m,i){
+      var amt = net * m.pct/100; totalPct += m.pct; totalAmt += amt;
+      var c = b.querySelector('[data-pay="'+i+'"]');
+      if(c) c.textContent = taka(amt);
+    });
+    var pt = document.getElementById('payPctTotal');
+    pt.textContent = (Math.round(totalPct*100)/100) + "%";
+    pt.className = "num" + (Math.round(totalPct)!==100 ? " pay-warn" : "");
+    document.getElementById('payAmtTotal').textContent = taka(totalAmt);
+    var note = document.getElementById('payNote');
+    if(Math.round(totalPct)!==100){
+      note.textContent = "Percentages total " + (Math.round(totalPct*100)/100) + "% â adjust them to reach 100% of the net fee.";
+      note.className = "vat-note pay-warn"; note.style.color = "";
+    } else {
+      note.textContent = "Amounts are calculated on the net fee and update with the scope above.";
+      note.className = "vat-note"; note.style.color = "var(--muted)";
+    }
+  }
+
+  areaEl.addEventListener('input', function(){ refreshLineFees(); totals(); });
+  discEl.addEventListener('input', totals);
+
+  document.getElementById('addLump').addEventListener('click', function(){
+    var label = prompt("Name this fixed-fee item:", "Site survey");
+    if(label === null) return;
+    scopes.push({name:label||"Additional item", desc:"Fixed lump-sum fee", rate:0, fixed:0, on:true, lump:true});
+    render();
+  });
+
+  // Feedback choice
+  var chosen = "";
+  function updateWaHref(){
+    var a = document.getElementById('sendWa');
+    a.href = chosen ? ("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(buildSummary())) : "#";
+  }
+  document.addEventListener('input', updateWaHref);
+  document.addEventListener('change', updateWaHref);
+  document.querySelectorAll('#choices .choice').forEach(function(c){
+    c.addEventListener('click', function(){
+      document.querySelectorAll('#choices .choice').forEach(function(x){x.classList.remove('sel')});
+      this.classList.add('sel');
+      this.querySelector('input').checked = true;
+      chosen = this.dataset.val;
+      updateWaHref();
+    });
+  });
+
+  function val(id){ return (document.getElementById(id).value||"").trim(); }
+
+  function buildSummary(){
+    var lines = [];
+    lines.push("arch_CELL â Fee Proposal Response");
+    lines.push("ââââââââââââââââ");
+    if(val('docDate')) lines.push("Date: " + val('docDate'));
+    if(val('proj')) lines.push("Project: " + val('proj'));
+    if(val('loc')) lines.push("Location: " + val('loc'));
+    if(val('client')) lines.push("Client: " + val('client'));
+    if(val('area')) lines.push("Area: " + groupBD(area()) + " sft");
+    lines.push("");
+    lines.push("Scope & fees:");
+    scopes.forEach(function(s){
+      if(!s.on) return;
+      var fee = s.lump ? s.fixed : s.rate * area();
+      lines.push("â¢ " + s.name + " â " + taka(fee) + (s.lump ? " (fixed)" : " @ à§³"+s.rate+"/sft"));
+    });
+    var gross = grossFee();
+    var d = parseFloat(discEl.value)||0;
+    var net = gross - gross*d/100;
+    lines.push("");
+    lines.push("Gross: " + taka(gross));
+    if(d>0) lines.push("Discount: " + d + "%  (â" + taka(gross*d/100) + ")");
+    lines.push("Net fee (excl. VAT/Tax): " + taka(net));
+
+    var totalWk = phases.reduce(function(a,p){return a+p.wk;},0);
+    lines.push("");
+    lines.push("Drawing preparation (~" + totalWk + " weeks):");
+    phases.forEach(function(p){ if(p.wk>0) lines.push("â¢ " + p.name + " â " + p.wk + " wk"); });
+
+    lines.push("");
+    lines.push("Payment schedule:");
+    milestones.forEach(function(m){ if(m.pct>0) lines.push("â¢ " + m.name + " â " + m.pct + "%  (" + taka(net*m.pct/100) + ")"); });
+    lines.push("Total (excl. VAT/Tax): " + taka(net));
+
+    lines.push("");
+    lines.push("Decision: " + (chosen || "â not selected â"));
+    if(val('comment')) lines.push("Comments: " + val('comment'));
+    return lines.join("\n");
+  }
+
+  function flash(msg){ var t=document.getElementById('toast'); t.textContent=msg; }
+
+  document.getElementById('sendWa').addEventListener('click', function(e){
+    if(!chosen){ e.preventDefault(); flash("Pick a response above first."); return; }
+    updateWaHref();
+    flash("Opening WhatsAppâ¦");
+  });
+
+  document.getElementById('mailBtn').addEventListener('click', function(){
+    var subj = "Fee proposal response" + (val('proj') ? " â " + val('proj') : "");
+    var url = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(buildSummary());
+    window.location.href = url;
+    flash("Opening your email appâ¦");
+  });
+
+  document.getElementById('exportPdf').addEventListener('click', function(){
+    var ns = window.jspdf || {};
+    var JsPDF = ns.jsPDF || window.jsPDF;
+    if(typeof window.html2canvas !== 'function' || typeof JsPDF !== 'function'){
+      flash("PDF tools still loading â wait a second and tap again.");
+      return;
+    }
+    flash("Building PDFâ¦");
+    var target = document.querySelector('.doc');
+    document.body.classList.add('exporting');
+
+    window.html2canvas(target, {scale:2, useCORS:true, backgroundColor:'#ffffff'})
+      .then(function(canvas){
+        document.body.classList.remove('exporting');
+        var pdf = new JsPDF('p','mm','a4');
+        var pw = pdf.internal.pageSize.getWidth();
+        var ph = pdf.internal.pageSize.getHeight();
+        var imgW = pw;
+        var imgH = canvas.height * imgW / canvas.width;
+        var img = canvas.toDataURL('image/jpeg', 0.92);
+        var heightLeft = imgH, pos = 0;
+        pdf.addImage(img, 'JPEG', 0, pos, imgW, imgH);
+        heightLeft -= ph;
+        while(heightLeft > 0){
+          pos = heightLeft - imgH;
+          pdf.addPage();
+          pdf.addImage(img, 'JPEG', 0, pos, imgW, imgH);
+          heightLeft -= ph;
+        }
+        var proj = (document.getElementById('proj').value || 'archcell').trim()
+                    .replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-') || 'archcell';
+        var fname = 'Fee-Proposal-' + proj + '.pdf';
+
+        // Prefer a real link click (works inside sandboxed frames); fall back to save().
+        try{
+          var blob = pdf.output('blob');
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = fname; a.target = '_blank'; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+          flash("PDF ready â check your downloads or the new tab.");
+        }catch(err2){
+          pdf.save(fname);
+          flash("PDF downloaded.");
+        }
+      })
+      .catch(function(err){
+        document.body.classList.remove('exporting');
+        flash("Couldn't build the PDF â try again.");
+        console.error(err);
+      });
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var text = buildSummary();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ flash("Summary copied to clipboard."); },
+        function(){ legacyCopy(text); });
+    } else { legacyCopy(text); }
+  });
+  function legacyCopy(text){
+    var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand('copy'); flash("Summary copied.");}catch(e){flash("Copy not supported â select manually.");}
+    document.body.removeChild(ta);
+  }
+
+  /* ---- Account details ---- */
+  function fillAccount(){
+    document.querySelectorAll('#acct [data-acct]').forEach(function(el){
+      var key = el.dataset.acct, v = ACCOUNT[key];
+      if(v && String(v).trim()){ el.textContent = v; el.classList.remove('ph'); }
+    });
+  }
+  document.getElementById('proj').addEventListener('input', function(){
+    document.getElementById('acctRef').textContent = (this.value||"").trim() || "Project name / proposal ref";
+  });
+  document.getElementById('copyAcct').addEventListener('click', function(){
+    var rows = [];
+    document.querySelectorAll('#acct .arow').forEach(function(r){
+      var k = r.querySelector('.k').textContent.trim();
+      var vEl = r.querySelector('.v');
+      if(vEl.classList.contains('ph')) return; // skip unfilled placeholders
+      rows.push(k + ": " + vEl.textContent.trim());
+    });
+    var text = "arch_CELL â Account details\nââââââââââââââââ\n" + rows.join("\n");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ flash("Account details copied."); }, function(){ legacyCopy(text); });
+    } else { legacyCopy(text); }
+  });
+
+  // Default the proposal date to today (client's local date)
+  (function(){
+    var t = new Date();
+    var iso = t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0');
+    document.getElementById('docDate').value = iso;
+  })();
+
+  render();
+  renderPhases();
+  renderPay();
+  fillAccount();
+})();
+</script>
+</body>
+</html>

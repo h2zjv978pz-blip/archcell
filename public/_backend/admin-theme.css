@@ -1,0 +1,371 @@
+/* ArchCell BD Admin — Redesign Overrides
+   Loaded after theme.css / theme-dark.css to refresh the Dashkit look:
+   indigo-to-purple gradient sidebar with colorful nav icons + clean light
+   content area, matching the arch_CELL "iTracker" reference design. */
+
+:root {
+    --acb-accent: #4f46e5;
+    --acb-accent-dark: #4338ca;
+    --acb-sidebar-from: #4338ca;
+    --acb-sidebar-to: #9333ea;
+    --acb-bg: #f4f5f9;
+    --acb-card-border: #edeef2;
+    --acb-danger: #e63757;
+}
+
+body {
+    background-color: var(--acb-bg);
+}
+
+/* ---------------------------------------------
+   Sidebar
+--------------------------------------------- */
+.navbar-vertical#sidebar.navbar-dark.navbar-vibrant {
+    background-image: linear-gradient(160deg, var(--acb-sidebar-from) 0%, var(--acb-sidebar-to) 100%) !important;
+    border-right: none;
+}
+
+#sidebar .navbar-brand {
+    padding: 1.5rem 0 1rem;
+}
+
+#sidebar .navbar-nav {
+    margin-top: .5rem;
+}
+
+#sidebar .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, .8);
+    border-radius: .6rem;
+    margin: .2rem .85rem;
+    padding: .7rem 1rem;
+    font-weight: 500;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+#sidebar .navbar-nav .nav-link i,
+#sidebar .navbar-nav .nav-link .fa {
+    width: 1.4rem;
+    text-align: center;
+    margin-right: .65rem;
+    color: rgba(255, 255, 255, .85);
+}
+
+/* A touch of color per nav icon, like the reference design */
+#sidebar .navbar-nav .nav-item:nth-child(1) .nav-link i { color: #93c5fd; }
+#sidebar .navbar-nav .nav-item:nth-child(2) .nav-link i { color: #60a5fa; }
+#sidebar .navbar-nav .nav-item:nth-child(3) .nav-link i { color: #5eead4; }
+#sidebar .navbar-nav .nav-item:nth-child(4) .nav-link i { color: #c4b5fd; }
+#sidebar .navbar-nav .nav-item:nth-child(5) .nav-link i { color: #67e8f9; }
+#sidebar .navbar-nav .nav-item:nth-child(6) .nav-link i { color: #fde68a; }
+#sidebar .navbar-nav .nav-item:nth-child(7) .nav-link i { color: #fca5a5; }
+
+#sidebar .navbar-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, .1);
+    color: #fff;
+}
+
+#sidebar .navbar-nav .nav-link.active {
+    background-color: #fff;
+    color: var(--acb-accent-dark);
+    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .12);
+}
+
+#sidebar .navbar-nav .nav-link.active i,
+#sidebar .navbar-nav .nav-link.active .fa {
+    color: var(--acb-accent-dark) !important;
+}
+
+#sidebar .dropdown-menu {
+    border-radius: .5rem;
+    border: none;
+    box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .25);
+}
+
+/* ---------------------------------------------
+   Header / page title
+--------------------------------------------- */
+.main-content .header {
+    padding-top: 1.75rem;
+    margin-bottom: .5rem;
+}
+
+.main-content .header-title {
+    font-weight: 700;
+    color: #1c1f2b;
+    letter-spacing: -.01em;
+}
+
+/* ---------------------------------------------
+   Cards
+--------------------------------------------- */
+.card {
+    border: 1px solid var(--acb-card-border);
+    border-radius: .85rem;
+    box-shadow: 0 .125rem .5rem rgba(18, 20, 30, .04);
+}
+
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--acb-card-border);
+    border-radius: .85rem .85rem 0 0;
+}
+
+.card-header .card-title {
+    font-weight: 600;
+}
+
+/* ---------------------------------------------
+   Buttons / accents
+--------------------------------------------- */
+.btn-primary {
+    background-color: var(--acb-accent) !important;
+    border-color: var(--acb-accent) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: var(--acb-accent-dark) !important;
+    border-color: var(--acb-accent-dark) !important;
+}
+
+.btn-outline-primary {
+    color: var(--acb-accent) !important;
+    border-color: var(--acb-accent) !important;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--acb-accent) !important;
+    color: #fff !important;
+}
+
+.btn-outline-danger {
+    color: var(--acb-danger) !important;
+    border-color: var(--acb-danger) !important;
+}
+
+.btn-outline-danger:hover {
+    background-color: var(--acb-danger) !important;
+    color: #fff !important;
+}
+
+.btn {
+    border-radius: .5rem;
+}
+
+a,
+.text-primary {
+    color: var(--acb-accent);
+}
+
+a:hover {
+    color: var(--acb-accent-dark);
+}
+
+.badge-primary {
+    background-color: var(--acb-accent) !important;
+}
+
+.text-info {
+    color: var(--acb-accent) !important;
+}
+
+.form-control:focus,
+.custom-select:focus {
+    border-color: var(--acb-accent);
+    box-shadow: 0 0 0 .15rem rgba(79, 70, 229, .15);
+}
+
+/* ---------------------------------------------
+   Tables
+--------------------------------------------- */
+.table thead th {
+    text-transform: uppercase;
+    font-size: .72rem;
+    letter-spacing: .04em;
+    color: #95aac9;
+    border-top: none;
+    border-bottom: 1px solid var(--acb-card-border);
+}
+
+.table td, .table th {
+    vertical-align: middle;
+}
+
+.table img {
+    border-radius: .4rem;
+}
+
+/* ---------------------------------------------
+   Misc
+--------------------------------------------- */
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: var(--acb-accent);
+}
+
+::selection {
+    background-color: rgba(79, 70, 229, .2);
+}
+
+/* ---------------------------------------------
+   Bangla Version section (grouped _bn fields)
+--------------------------------------------- */
+.bangla-section-divider {
+    margin: 1.75rem 0 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 2px dashed var(--acb-card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.bangla-section-title {
+    margin: 0;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--acb-accent-dark);
+}
+
+.auto-translate-section-btn {
+    background-image: linear-gradient(135deg, var(--acb-sidebar-from) 0%, var(--acb-sidebar-to) 100%);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    font-size: .85rem;
+    padding: .5rem 1.1rem;
+    white-space: nowrap;
+}
+
+.auto-translate-section-btn:hover,
+.auto-translate-section-btn:focus {
+    color: #fff;
+    opacity: .92;
+}
+
+.auto-translate-section-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.bangla-field-label {
+    color: var(--acb-accent);
+    font-weight: 600;
+}
+
+/* ---------------------------------------------
+   Mobile Dashboard (editing on phones/tablets)
+--------------------------------------------- */
+@media (max-width: 767.98px) {
+    /* Sidebar / navigation */
+    #sidebar .navbar-collapse {
+        margin-top: .5rem;
+        padding: .5rem 0 1rem;
+        border-top: 1px solid rgba(255, 255, 255, .15);
+    }
+
+    #sidebar .navbar-nav .nav-link {
+        padding: .85rem 1rem;
+        font-size: 1rem;
+    }
+
+    #sidebar .navbar-user {
+        padding-top: .5rem;
+        border-top: 1px solid rgba(255, 255, 255, .15);
+    }
+
+    #sidebar .navbar-toggler {
+        padding: .4rem .6rem;
+        border: 1px solid rgba(255, 255, 255, .25);
+        border-radius: .5rem;
+    }
+
+    /* Main content spacing */
+    .main-content {
+        padding-bottom: 2rem;
+    }
+
+    .main-content .header {
+        padding-top: 1.25rem;
+    }
+
+    .main-content .header-title {
+        font-size: 1.25rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    /* Card header action buttons (Create / Re-order / etc.) */
+    .card-header {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .card-header .card-title {
+        margin-bottom: .75rem;
+    }
+
+    .card-header .pull-right,
+    .card-header .btn {
+        float: none !important;
+        width: 100%;
+        margin: 0 0 .5rem 0 !important;
+    }
+
+    .card-header .btn:last-child {
+        margin-bottom: 0 !important;
+    }
+
+    /* Tables */
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table td, .table th {
+        padding: .5rem;
+        font-size: .85rem;
+    }
+
+    /* Action buttons (Edit/Delete) inside table rows */
+    .table td .btn {
+        display: block;
+        width: 100%;
+        margin: 0 0 .35rem 0;
+    }
+
+    .table td .btn:last-child {
+        margin-bottom: 0;
+    }
+
+    .table td form.d-inline-block {
+        display: block !important;
+    }
+
+    /* Form layout */
+    .image-preview-container > div {
+        width: 50%;
+    }
+
+    /* Social link inputs: one per row on small phones */
+    .row > [class*="col-6"] {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    /* Bangla Version section */
+    .bangla-section-divider {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .auto-translate-section-btn {
+        width: 100%;
+    }
+}
