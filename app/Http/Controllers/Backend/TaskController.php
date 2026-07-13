@@ -5,12 +5,24 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Repositories\ProjectRepository;
 use App\Repositories\StorageItemRepository;
+use App\Traits\ImageHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Intervention\Image\Facades\Image;
 
 class TaskController extends Controller
 {
+    use ImageHandler;
+
+    public function uploadEditorImage(Request $request)
+    {
+        $request->validate(['file' => 'required|image|max:8192']);
+
+        $imageName = $this->saveImage($request, 'file', 'desc_img');
+
+        return response()->json(['url' => asset('storage/img/' . $imageName)]);
+    }
+
     public function __invoke(Request $request, $task, $id = null)
     {
         $repo = new StorageItemRepository();
@@ -92,6 +104,10 @@ class TaskController extends Controller
                 $repo->deleteTestimonial($id);
                 return redirect()->route('backend.tasks', ['task' => 'manage-home', '#testimonials']);
 
+            case 'approve-testimonial':
+                $repo->approveTestimonial($id);
+                return redirect()->route('backend.tasks', ['task' => 'manage-home', '#testimonials']);
+
             case 'create-award':
                 return view('backend.awards.create');
 
@@ -157,6 +173,50 @@ class TaskController extends Controller
             case 'store-video-project':
                 (new ProjectRepository())->storeProject($request);
                 return redirect()->route('backend.tasks', ['task' => 'manage-video-page']);
+
+            case 'manage-gallery-page':
+                $galleryRepo = new \App\Repositories\GalleryRepository();
+                $data['galleryCategories'] = $galleryRepo->getGalleryCategories();
+                $data['galleryCategoryOptions'] = $galleryRepo->listGalleryCategories();
+                $data['galleryPhotos'] = $galleryRepo->getGalleryPhotos();
+                return view('backend.manage-gallery-page', compact('data'));
+
+            case 'store-gallery-category':
+                (new \App\Repositories\GalleryRepository())->storeGalleryCategory($request);
+                return redirect()->route('backend.tasks', ['task' => 'manage-gallery-page', '#gallery-categories']);
+
+            case 'edit-gallery-category':
+                $category = (new \App\Repositories\GalleryRepository())->findGalleryCategory($id);
+                return view('backend.gallery-categories.edit', compact('category'));
+
+            case 'update-gallery-category':
+                (new \App\Repositories\GalleryRepository())->updateGalleryCategory($id, $request);
+                return redirect()->route('backend.tasks', ['task' => 'manage-gallery-page', '#gallery-categories']);
+
+            case 'delete-gallery-category':
+                (new \App\Repositories\GalleryRepository())->deleteGalleryCategory($id);
+                return redirect()->route('backend.tasks', ['task' => 'manage-gallery-page', '#gallery-categories']);
+
+            case 'store-gallery-photo':
+                (new \App\Repositories\GalleryRepository())->storeGalleryPhoto($request);
+                return redirect()->route('backend.tasks', ['task' => 'manage-gallery-page', '#gallery-photos']);
+
+            case 'store-gallery-photos-batch':
+                (new \App\Repositories\GalleryRepository())->storeGalleryPhotosBatch($request);
+                return redirect()->route('backend.tasks', ['task' => 'manage-gallery-page', '#gallery-photos']);
+
+            case 'edit-gallery-photo':
+                $photo = (new \App\Repositories\GalleryRepository())->findGalleryPhoto($id);
+                $categoryOptions = (new \App\Repositories\GalleryRepository())->listGalleryCategories();
+                return view('backend.gallery-photos.edit', compact('photo', 'categoryOptions'));
+
+            case 'update-gallery-photo':
+                (new \App\Repositories\GalleryRepository())->updateGalleryPhoto($id, $request);
+                return redirect()->route('backend.tasks', ['task' => 'manage-gallery-page', '#gallery-photos']);
+
+            case 'delete-gallery-photo':
+                (new \App\Repositories\GalleryRepository())->deleteGalleryPhoto($id);
+                return redirect()->route('backend.tasks', ['task' => 'manage-gallery-page', '#gallery-photos']);
         }
     }
 }

@@ -8,6 +8,7 @@ use App\Repositories\ProjectCategoryRepository;
 use App\Repositories\ProjectRepository;
 use App\Repositories\StorageItemRepository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class HomeController extends Controller
 {
@@ -23,7 +24,7 @@ class HomeController extends Controller
         $data['homeSlides'] = $this->repo->getHomeSlides();
         $data['achievementCounters'] = $this->repo->getAchievementCounters();
         $data['clients'] = $this->repo->getClients();
-        $data['testimonials'] = $this->repo->getTestimonials();
+        $data['testimonials'] = $this->repo->getApprovedTestimonials();
         $data['projects'] = (new ProjectRepository())->getProjects();
         $data['projectCategories'] = (new ProjectCategoryRepository())->getProjectCategories();
         $data['latestBlogs'] = (new BlogRepository())->getBlogs()->take(3);
@@ -48,6 +49,30 @@ class HomeController extends Controller
     public function getMeetingPage()
     {
         return view('frontend.meeting');
+    }
+
+    public function getTermsPage()
+    {
+        return view('frontend.terms');
+    }
+
+    public function getPrivacyPage()
+    {
+        return view('frontend.privacy-policy');
+    }
+
+    public function getTestimonialFormPage()
+    {
+        return view('frontend.testimonial-form');
+    }
+
+    public function getGalleryPage()
+    {
+        $galleryRepo = new \App\Repositories\GalleryRepository();
+        $data['galleryCategories'] = $galleryRepo->getGalleryCategories();
+        $data['galleryPhotos'] = $galleryRepo->getGalleryPhotos();
+
+        return view('frontend.gallery', compact('data'));
     }
 
     public function getAboutUsPage()
@@ -102,7 +127,8 @@ class HomeController extends Controller
                     'id'            => $project->id,
                     'name'          => $project->prop('name'),
                     'url'           => route('projects.show', $project->id),
-                    'short_desc'    => '',
+                    'image'         => $project->prop('feature_image') ? $project->getImageUrl('feature_image') : null,
+                    'short_desc'    => Str::limit(strip_tags($project->prop('description', '')), 140),
                 ];
             });
         }

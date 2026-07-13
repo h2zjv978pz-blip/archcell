@@ -3,7 +3,11 @@
     @section('meta-description', 'arch_CELL is a renowned architecture and engineering consultancy in Bangladesh offering architectural design, structural design, urban planning, landscaping and interior design - 15+ years, 100+ projects.')
 
     @section('styles')
-        <link rel="stylesheet" href="{{ asset('_frontend/assets/css/zha-home.css') }}?v=20">
+        @if(!empty($data['homeSlides']) && $data['homeSlides']->isNotEmpty())
+            <link rel="preload" as="image" fetchpriority="high" href="{{ $data['homeSlides']->first()->getImageUrl('image') }}">
+        @endif
+        <link rel="stylesheet" href="{{ asset('_frontend/assets/css/zha-home.css') }}?v=21">
+        <link rel="stylesheet" href="{{ asset('_frontend/assets/css/zha-testimonials.css') }}?v=2">
 
         @php
             $heroSliderSettings = $data['heroSliderSettings'] ?? null;
@@ -90,6 +94,8 @@
 
     @section('main-content')
     <div class="zha-home">
+        <h1 class="visually-hidden">arch_CELL — Architecture, Structural &amp; Seismic Engineering Consultancy in Bangladesh</h1>
+
         <!-- Home Slide Start-->
         <section id="home">
             <div class="home-slide container-fluid">
@@ -161,39 +167,33 @@
                                 @endphp
 
                                 <div class="overflow-hidden col-xl-3 col-lg-4 col-md-6 col-6 isotope-item video zha-reveal" style="--zha-delay: {{ ($loop->index % 4) * 0.12 }}s">
-                                    <div class="work">
+                                    <a href="#" class="work video-link" data-bs-toggle="modal" data-bs-target="#project-video-modal"
+                                       data-video-id="{{ $project->id }}"
+                                       data-video-url="{{ $isYouTube ? $project->prop('video') : $project->getVideoUrl() }}"
+                                       data-video-type="{{ $isYouTube ? 'youtube' : 'upload' }}"
+                                       data-title="{{ $project->langProp('name') }}">
                                         <div class="work-box">
                                             <div class="work-text">
-                                                <a class="video-link" data-bs-toggle="modal" data-bs-target="#project-video-modal"
-                                                   data-video-url="{{ $isYouTube ? $project->prop('video') : $project->getVideoUrl() }}"
-                                                   data-video-type="{{ $isYouTube ? 'youtube' : 'upload' }}"
-                                                   data-title="{{ $project->langProp('name') }}">
-                                                    {{ $project->langProp('name') }}
-                                                </a>
+                                                <span>{{ $project->langProp('name') }}</span>
                                             </div>
                                             <div class="zoom">
-                                                <img src="{{ $project->getImageUrl('feature_image') }}" alt="" loading="lazy">
+                                                <img src="{{ $project->getImageUrl('feature_image') }}" alt="{{ $project->langProp('name') }}" loading="lazy">
                                             </div>
                                             <div class="work-view video-view">
-                                                <a class="video-link" data-bs-toggle="modal" data-bs-target="#project-video-modal"
-                                                   data-video-url="{{ $isYouTube ? $project->prop('video') : $project->getVideoUrl() }}"
-                                                   data-video-type="{{ $isYouTube ? 'youtube' : 'upload' }}"
-                                                   data-title="{{ $project->langProp('name') }}">
-                                                    <i class="fa-solid fa-circle-play"></i>
-                                                </a>
+                                                <i class="fa-solid fa-circle-play"></i>
                                             </div>
                                         </div>
-                                    </div>
+                                    </a>
                                 </div>
                             @else
                                 <div class="overflow-hidden col-xl-3 col-lg-4 col-md-6 col-6 isotope-item {{ $project->parent->getSlug('name') }} zha-reveal" style="--zha-delay: {{ ($loop->index % 4) * 0.12 }}s">
-                                    <div class="work">
+                                    <a href="{{ route('projects.show', $project->id) }}" class="work">
                                         <div class="work-box">
-                                            <div class="work-text"><a href="{{ route('projects.show', $project->id) }}">{{ $project->langProp('name') }}</a></div>
-                                            <div class="zoom"><img src="{{ $project->getImageUrl('feature_image') }}" alt="" loading="lazy"></div>
-                                            <div class="work-view"><a href="{{ route('projects.show', $project->id) }}"><i class="fa-solid fa-expand"></i></a></div>
+                                            <div class="work-text"><span>{{ $project->langProp('name') }}</span></div>
+                                            <div class="zoom"><img src="{{ $project->getImageUrl('feature_image') }}" alt="{{ $project->langProp('name') }}" loading="lazy"></div>
+                                            <div class="work-view"><i class="fa-solid fa-expand"></i></div>
                                         </div>
-                                    </div>
+                                    </a>
                                 </div>
                             @endif
                         @endforeach
@@ -336,41 +336,54 @@
             </div>
         </section>
 
-        <section id="testimonials">
-            <div class="container">
-                <div class="title zha-reveal">
-                    <span>{{ \App\Helpers\Utils::lingual(['TESTIMONIAL', 'টেস্টিমোনিয়াল']) }}</span>
-                    <h2>{{ \App\Helpers\Utils::lingual(['What Our Clients Say', 'আমাদের ক্লায়েন্টরা যা বলেন']) }}</h2>
-                </div>
-                <div class="row mt-5 justify-content-center align-center">
-                    <div class="col-12">
-                        <div class="zha-testimonials-grid">
+        @if($data['testimonials']->isNotEmpty())
+            <section class="tst-section" id="testimonials" aria-label="Client testimonials">
+                <div class="tst-inner">
+                    <div class="tst-titleblock">
+                        <p class="tst-eyebrow">{{ \App\Helpers\Utils::lingual(['Client Register', 'ক্লায়েন্ট রেজিস্টার']) }}</p>
+                        <h2 class="tst-heading">{{ \App\Helpers\Utils::lingual(['In our clients\' words', 'আমাদের ক্লায়েন্টদের ভাষায়']) }}</h2>
+                    </div>
+
+                    <div class="tst-viewport">
+                        <div class="tst-track" id="tstTrack">
                             @foreach($data['testimonials'] as $testimonial)
-                                <div class="comment zha-reveal" style="--zha-delay: {{ ($loop->index % 3) * 0.1 }}s">
-                                    <p class="py-3">
-                                        <q>{{ $testimonial->prop('testimonial', \App\Helpers\Utils::lingual([
-                                            'It was a pleasure of working with them. They were attentive, professional, and always took the time to listen to my needs and concerns',
-                                            'তাদের সাথে কাজ করা আনন্দদায়ক ছিল। তারা মনোযোগী, পেশাদার এবং সবসময় আমার প্রয়োজন ও মতামত শোনার জন্য সময় নিয়েছেন।',
-                                        ])) }}</q>
-                                    </p>
-                                    <div class="d-inline-block">
-                                        <div class="comment-elements">
-                                            @if($testimonial->prop('photo'))
-                                                <div class="comment-img"><img src="{{ $testimonial->getImageUrl('photo') }}" alt="{{ $testimonial->prop('person') }}" loading="lazy"></div>
-                                            @endif
-                                            <div class="comment-info">
-                                                <h6>{{ $testimonial->prop('person') }}</h6>
-                                                <span class="main-color-text">{{ $testimonial->prop('designation') }}</span>
-                                            </div>
+                                <div class="tst-card">
+                                    @if($testimonial->prop('sector'))
+                                        <p class="tst-sector">{{ \App\Helpers\Utils::lingual([$testimonial->prop('sector'), $testimonial->prop('sector_bn') ?: $testimonial->prop('sector')]) }}</p>
+                                    @endif
+                                    <div class="tst-mark" aria-hidden="true">&ldquo;</div>
+                                    <div>
+                                        <div class="tst-quote">
+                                            {{ \App\Helpers\Utils::lingual([$testimonial->prop('testimonial'), $testimonial->prop('testimonial_bn') ?: $testimonial->prop('testimonial')]) }}
+                                        </div>
+                                        <div class="tst-attrib">
+                                            <p class="tst-name">{{ \App\Helpers\Utils::lingual([$testimonial->prop('person'), $testimonial->prop('person_bn') ?: $testimonial->prop('person')]) }}</p>
+                                            <p class="tst-role">{{ \App\Helpers\Utils::lingual([$testimonial->prop('designation'), $testimonial->prop('designation_bn') ?: $testimonial->prop('designation')]) }}</p>
                                         </div>
                                     </div>
                                 </div>
                             @endforeach
                         </div>
                     </div>
+
+                    @if($data['testimonials']->count() > 1)
+                        <div class="tst-controls">
+                            <span class="tst-index" id="tstIndex" aria-live="polite"></span>
+                            <div class="tst-dots" id="tstDots" role="tablist" aria-label="Select testimonial"></div>
+                            <div class="tst-arrows">
+                                <button type="button" id="tstPrev" aria-label="Previous testimonial">&larr;</button>
+                                <button type="button" id="tstNext" aria-label="Next testimonial">&rarr;</button>
+                            </div>
+                        </div>
+                    @endif
+
+                    <p class="tst-cta">
+                        {{ \App\Helpers\Utils::lingual(['Worked with us on a project?', 'আমাদের সাথে কোনো প্রজেক্টে কাজ করেছেন?']) }}
+                        <a href="{{ route('testimonial-form') }}">{{ \App\Helpers\Utils::lingual(['Share your experience', 'আপনার অভিজ্ঞতা জানান']) }}</a>
+                    </p>
                 </div>
-            </div>
-        </section>
+            </section>
+        @endif
 
         @if(count($data['awards']))
             <section id="awards" class="pd-top pd-bottom">
@@ -456,6 +469,7 @@
 
     @section('scripts')
         <script src="{{ asset('_frontend/assets/js/zha-home.js') }}?v=3"></script>
+        <script src="{{ asset('_frontend/assets/js/zha-testimonials.js') }}?v=1"></script>
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 var videoLinks = document.querySelectorAll('.video-link');
@@ -465,7 +479,8 @@
 
                 // Attach click listeners for video links to load the video into the modal
                 videoLinks.forEach(function(link) {
-                    link.addEventListener('click', function() {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
                         var videoUrl = this.getAttribute('data-video-url');
                         var videoType = this.getAttribute('data-video-type');
                         var title = this.getAttribute('data-title');

@@ -15,6 +15,10 @@
                     @include('backend.partials.form.' . (str_contains($key, 'Address') ? 'textarea' : 'input'), ['name' => "contact_info[{$key}]", 'label' => $label, 'row' => 3, 'useOld' => $data['contactInfo']?->prop($key)])
                 @endforeach
 
+                @foreach(['facebookUrl' => 'Facebook Page URL', 'twitterUrl' => 'Twitter / X Profile URL', 'linkedinUrl' => 'LinkedIn Page URL', 'instagramUrl' => 'Instagram Profile URL', 'messengerUrl' => 'Messenger Link (e.g. m.me/yourpage)'] as $key => $label)
+                    @include('backend.partials.form.input', ['name' => "contact_info[{$key}]", 'label' => $label, 'useOld' => $data['contactInfo']?->prop($key)])
+                @endforeach
+
                 @include('backend.partials.form.bangla-section', ['pairs' => [
                     ['source' => 'contact_info[hqAddress]', 'target' => 'contact_info[hqAddress_bn]', 'sourceWysiwyg' => false, 'targetWysiwyg' => false],
                     ['source' => 'contact_info[office2Address]', 'target' => 'contact_info[office2Address_bn]', 'sourceWysiwyg' => false, 'targetWysiwyg' => false],

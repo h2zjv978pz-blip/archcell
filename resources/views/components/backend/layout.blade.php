@@ -7,6 +7,7 @@
     @hasSection('meta-csrf')
         <meta name="l-csrf-token" content="@yield('meta-csrf')">
     @endif
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Libs CSS -->
     <link rel="stylesheet" href="{{ asset('_backend/feather.css') }}">
@@ -251,6 +252,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('backend.tasks') && request('task') === 'manage-gallery-page' ? 'active' : '' }}" href="{{ route('backend.tasks', ['task' => 'manage-gallery-page']) }}">
+                        <i class="fa fa-images"></i> Photo Gallery
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('backend.tasks') && request('task') === 'manage-site-settings' ? 'active' : '' }}" href="{{ route('backend.tasks', ['task' => 'manage-site-settings']) }}">
                         <i class="fa fa-cog"></i> Site Settings
                     </a>
@@ -365,6 +371,31 @@
 <script src="{{ asset('js/scripts-5100.js?v=1.003') }}"></script>
 
 <script>
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    });
+
+    function uploadSummernoteImage(file, editor) {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        $.ajax({
+            url: '{{ route("backend.editor-image-upload") }}',
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (res) {
+                $(editor).summernote('insertImage', res.url);
+            },
+            error: function () {
+                alert('Image upload failed. Please try again.');
+            }
+        });
+    }
+
     $(document).ready(function () {
         $('.summernote').summernote({
             height: 300,
@@ -395,6 +426,13 @@
                 'pre',
                 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'
             ],
+            callbacks: {
+                onImageUpload: function (files) {
+                    for (let i = 0; i < files.length; i++) {
+                        uploadSummernoteImage(files[i], this);
+                    }
+                }
+            },
         });
     });
 

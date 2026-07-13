@@ -9,11 +9,20 @@
         /* card */
         .result-card{
             border: 1px solid #eaeef3; border-radius:14px; background:#fff; height:100%;
+            overflow: hidden;
             transition:box-shadow .15s ease, transform .15s ease;
             margin: 1rem auto;
         }
-        .result-card a{display:flex; flex-direction:column; height:100%; padding:1rem; color:inherit; text-decoration:none}
+        .result-card a{display:flex; flex-direction:column; height:100%; color:inherit; text-decoration:none}
         @media (hover:hover){ .result-card:hover{box-shadow:0 6px 18px rgba(2,8,23,.08); transform:translateY(-2px)} }
+
+        /* thumbnail */
+        .result-thumb{
+            width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #eaeef3;
+        }
+        .result-thumb img{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+        .result-card:hover .result-thumb img{ transform: scale(1.05); }
+        .result-body{ padding: 1rem; display: flex; flex-direction: column; flex: 1; }
 
         /* title row */
         .title-row{display:flex; align-items:baseline; gap:.6rem; margin-bottom:.25rem}
@@ -56,12 +65,20 @@
                     @foreach($results as $result)
                         <article class="result-card">
                             <a href="{{ $result['url'] ?? '#' }}">
-                                <div class="title-row">
-                                    <span class="entity">{{ Str::title($result['entity'] ?? 'Other') }}</span>
-                                    <h6 class="name">{{ $result['name'] ?? 'Untitled' }}</h6>
-                                </div>
+                                @if(!empty($result['image']))
+                                    <div class="result-thumb">
+                                        <img src="{{ $result['image'] }}" alt="{{ $result['name'] ?? '' }}" loading="lazy">
+                                    </div>
+                                @endif
 
-                                <p class="excerpt">{{ strip_tags($result['short_desc'] ?? '') }}</p>
+                                <div class="result-body">
+                                    <div class="title-row">
+                                        <span class="entity">{{ Str::title($result['entity'] ?? 'Other') }}</span>
+                                        <h6 class="name">{{ $result['name'] ?? 'Untitled' }}</h6>
+                                    </div>
+
+                                    <p class="excerpt">{{ strip_tags($result['short_desc'] ?? '') }}</p>
+                                </div>
                             </a>
                         </article>
                     @endforeach

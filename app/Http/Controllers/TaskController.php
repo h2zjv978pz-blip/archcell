@@ -70,6 +70,24 @@ class TaskController extends Controller
                 (new MeetingRepository())->storeMeeting($request);
 
                 return redirect()->route('meeting', ['success' => 1]);
+
+            case 'submit-testimonial':
+                $validator = Validator::make($request->all(), [
+                    'person'        => 'required|max:150',
+                    'designation'   => 'required|max:150',
+                    'email'         => 'nullable|email',
+                    'testimonial'   => 'required|min:15|max:2000',
+                ]);
+
+                if ($validator->fails()) {
+                    return redirect()->route('testimonial-form')
+                        ->withErrors($validator)
+                        ->withInput();
+                }
+
+                (new StorageItemRepository())->submitTestimonial($request);
+
+                return redirect()->route('testimonial-form', ['success' => 1]);
         }
     }
 }

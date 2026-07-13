@@ -44,39 +44,32 @@
                                     @endphp
 
                                     <div class="overflow-hidden col-xl-3 col-lg-4 col-md-6 col-6 isotope-item video zha-reveal" style="--zha-delay: {{ ($loop->index % 4) * 0.12 }}s">
-                                        <div class="work">
+                                        <a href="#" class="work video-link" data-bs-toggle="modal" data-bs-target="#project-video-modal"
+                                           data-video-url="{{ $isYouTube ? $project->prop('video') : $project->getVideoUrl() }}"
+                                           data-video-type="{{ $isYouTube ? 'youtube' : 'upload' }}"
+                                           data-title="{{ $project->langProp('name') }}">
                                             <div class="work-box">
                                                 <div class="work-text">
-                                                    <a class="video-link" data-bs-toggle="modal" data-bs-target="#project-video-modal"
-                                                       data-video-url="{{ $isYouTube ? $project->prop('video') : $project->getVideoUrl() }}"
-                                                       data-video-type="{{ $isYouTube ? 'youtube' : 'upload' }}"
-                                                       data-title="{{ $project->langProp('name') }}">
-                                                        {{ $project->langProp('name') }}
-                                                    </a>
+                                                    <span>{{ $project->langProp('name') }}</span>
                                                 </div>
                                                 <div class="zoom">
-                                                    <img src="{{ $project->getImageUrl('feature_image') }}" alt="" loading="lazy">
+                                                    <img src="{{ $project->getImageUrl('feature_image') }}" alt="{{ $project->langProp('name') }}" loading="lazy">
                                                 </div>
                                                 <div class="work-view video-view">
-                                                    <a class="video-link" data-bs-toggle="modal" data-bs-target="#project-video-modal"
-                                                       data-video-url="{{ $isYouTube ? $project->prop('video') : $project->getVideoUrl() }}"
-                                                       data-video-type="{{ $isYouTube ? 'youtube' : 'upload' }}"
-                                                       data-title="{{ $project->langProp('name') }}">
-                                                        <i class="fa-solid fa-circle-play"></i>
-                                                    </a>
+                                                    <i class="fa-solid fa-circle-play"></i>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </a>
                                     </div>
                                 @else
                                     <div class="overflow-hidden col-xl-3 col-lg-4 col-md-6 col-6 isotope-item {{ $project->parent->getSlug('name') }} zha-reveal" style="--zha-delay: {{ ($loop->index % 4) * 0.12 }}s">
-                                        <div class="work">
+                                        <a href="{{ route('projects.show', $project->id) }}" class="work">
                                             <div class="work-box">
-                                                <div class="work-text"><a href="{{ route('projects.show', $project->id) }}">{{ $project->langProp('name') }}</a></div>
-                                                <div class="zoom"><img src="{{ $project->getImageUrl('feature_image') }}" alt="" loading="lazy"></div>
-                                                <div class="work-view"><a href="{{ route('projects.show', $project->id) }}"><i class="fa-solid fa-expand"></i></a></div>
+                                                <div class="work-text"><span>{{ $project->langProp('name') }}</span></div>
+                                                <div class="zoom"><img src="{{ $project->getImageUrl('feature_image') }}" alt="{{ $project->langProp('name') }}" loading="lazy"></div>
+                                                <div class="work-view"><i class="fa-solid fa-expand"></i></div>
                                             </div>
-                                        </div>
+                                        </a>
                                     </div>
                                 @endif
                             @endforeach
@@ -117,7 +110,8 @@
                 var videoTitle = document.getElementById('videoTitle');
 
                 videoLinks.forEach(function(link) {
-                    link.addEventListener('click', function() {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
                         var videoUrl = this.getAttribute('data-video-url');
                         var videoType = this.getAttribute('data-video-type');
                         var title = this.getAttribute('data-title');

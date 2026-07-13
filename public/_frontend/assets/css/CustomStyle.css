@@ -993,6 +993,10 @@ padding: 5px;
     overflow: hidden;
     background-color: var(--white-01);
     height: calc(300px + 2.5vw);
+    display: block;
+}
+a.work:hover {
+    color: inherit;
 }
 
 .work-box {
@@ -1036,7 +1040,8 @@ padding: 5px;
     transition: all .5s;
     transform: translateY(-300px);
 }
-.work-text a{
+.work-text a,
+.work-text span {
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: 2px;
@@ -1064,14 +1069,16 @@ padding: 5px;
     transform: translateY(150px);
 }
 
-.work-view a {
+.work-view a,
+.work-view i {
     /*background-color: var(--white-01;*/
     color: var(--white-01);
     font-size: 2.3rem;
     transition: all .5s;
     text-shadow: 0 1px 4px rgba(0, 0, 0, .7);
 }
-.work-view a:hover {
+.work-view a:hover,
+.work-box:hover .work-view i {
     /*background-color: var(--white-01;*/
     transform: scale(.8);
 }
@@ -2475,6 +2482,72 @@ html[lang="bn"] .blog-d p {
         font-size: 1em;
     }
 
+}
+
+/* Keep the whole description block (and any legacy justify/center attributes
+   from old content) left-aligned, so photos placed against the left margin
+   read consistently with the text instead of looking off-center. */
+.project-description,
+.project-description p,
+.project-description div {
+    text-align: left;
+}
+
+/* Any image placed inside the project description editor (manually or auto-inserted) stays responsive */
+.project-description img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    margin: 20px 0;
+}
+
+/* One elegant, uncropped photo auto-inserted every few paragraphs of a long
+   project description — left-aligned with the text, never a scattered grid
+   or centered floating block, so the text keeps a clean, readable rhythm. */
+.project-description-inline-img {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    margin: 40px 0;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .14);
+}
+@media (max-width: 575px) {
+    .project-description-inline-img {
+        margin: 28px 0;
+        border-radius: 6px;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
+    }
+}
+
+/* Any gallery photos left over after the body text ends are shown together
+   in a neat grid right after the last paragraph, so long galleries are
+   still fully visible without scattering images through the reading flow. */
+.project-description-closing-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 40px 0 8px;
+}
+.project-description-closing-gallery img {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
+}
+@media (max-width: 575px) {
+    .project-description-closing-gallery {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin: 28px 0 8px;
+    }
+    .project-description-closing-gallery img {
+        height: 140px;
+        border-radius: 6px;
+    }
 }
 
 

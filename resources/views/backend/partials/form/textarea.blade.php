@@ -13,4 +13,7 @@ $attr_row           = "rows=" . ($row ?? '2');
         </label>
     @endif
    <textarea name="{{ $name }}" {{ $attr_id }} data-toggle="autosize" {{ $attr_row }} placeholder="{{ $placeholder ?? '' }}" class="{{ $fc_classes }}" spellcheck="false">{{ $useOld ?? '' }}</textarea>
+    @if(isset($help))
+        <small class="form-text text-muted">{{ $help }}</small>
+    @endif
 </div>

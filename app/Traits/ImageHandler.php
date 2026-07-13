@@ -17,6 +17,11 @@ trait ImageHandler
         $fsPath         = $imageDir . $imageName;
         $image          = Image::make($file->getRealPath());
 
+        $image->resize(1600, 1600, function ($constraint) {
+            $constraint->aspectRatio();
+            $constraint->upsize();
+        });
+
         $image->save(storage_path($fsPath), 70);
 
         if (filesize(storage_path($fsPath)) > filesize($file->getRealPath())) {

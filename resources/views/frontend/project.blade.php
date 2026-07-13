@@ -64,7 +64,7 @@
                 @if($project->prop('gallery_images'))
                     <div class="fotorama" data-ratio="16/10" data-minwidth="100%" data-maxheight="75%" data-fit="cover" data-transition="slide" data-transitionduration="500" data-autoplay="4000" data-arrows="always" data-keyboard="true" data-allowfullscreen="native" data-nav="thumbs" data-transition="crossfade"  >
                         @foreach($project->prop('gallery_images') as $gallery_image)
-                            <img src="{{ asset('storage/img/' . $gallery_image) }}" alt="Project image {{ $loop->iteration }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+                            <img src="{{ asset('storage/img/' . $gallery_image) }}" alt="{{ $project->langProp('name') }} — gallery image {{ $loop->iteration }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
                         @endforeach
                     </div>
                 @endif
@@ -77,7 +77,7 @@
                             @foreach($project->prop('arch_images') as $image)
                                 <div class="col-lg-3 col-md-4 col-12 mt-4">
                                     <a href="{{ asset('storage/img/' . $image) }}">
-                                        <img src="{{ asset('storage/img/' . $image) }}" loading="lazy" alt="Architecture image {{ $loop->iteration }}">
+                                        <img src="{{ asset('storage/img/' . $image) }}" loading="lazy" alt="{{ $project->langProp('name') }} — architecture image {{ $loop->iteration }}">
                                     </a>
                                 </div>
                             @endforeach
@@ -86,8 +86,19 @@
                 @endif
 
                 @if($project->prop('description'))
+                    @php
+                        $rawDescription = $project->langProp('description');
+                        $descriptionGalleryUrls = collect($project->prop('gallery_images', []))
+                            ->map(fn ($img) => asset('storage/img/' . $img))
+                            ->all();
+                        $descriptionHtml = \App\Helpers\Utils::interleaveImagesIntoHtml(
+                            $rawDescription,
+                            $descriptionGalleryUrls,
+                            $project->langProp('name')
+                        );
+                    @endphp
                     <h3 class="mt-5">{{ \App\Helpers\Utils::lingual(['Project Summary', 'প্রজেক্ট সারসংক্ষেপ']) }}</h3>
-                    <p class="mt-3 project-description">{!! $project->langProp('description') !!}</p>
+                    <div class="mt-3 project-description">{!! $descriptionHtml !!}</div>
                 @endif
             </div>
         </section>

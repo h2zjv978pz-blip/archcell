@@ -112,6 +112,7 @@ class Utils
             'services'      => ['label' => ['SERVICES', 'সেবা'], 'href' => route('home') . '#services'],
             'publications'  => ['label' => ['PUBLICATIONS', 'প্রকাশনা'], 'href' => route('blogs.index')],
             'team'          => ['label' => ['TEAM', 'টিম'], 'href' => route('team-members.index')],
+            'gallery'       => ['label' => ['GALLERY', 'গ্যালারি'], 'href' => route('gallery')],
             'seismic'       => ['label' => ['SEISMIC INTELLIGENCE', 'সিসমিক ইন্টেলিজেন্স'], 'href' => route('seismic-dashboard')],
             'contact'       => ['label' => ['CONTACT', 'যোগাযোগ'], 'href' => route('contact')],
         ];
@@ -165,5 +166,62 @@ class Utils
         }
 
         return null;
+    }
+
+    /**
+     * Break up long rich-text content by weaving in one gallery image after
+     * every $paragraphInterval paragraphs, so mobile readers aren't faced
+     * with a wall of text. Deliberately places a single image per break
+     * (never a cluster/grid) so the body reads as an elegant editorial
+     * article rather than a scattered photo dump. Any images left over once
+     * the paragraphs run out are appended as a closing gallery grid after
+     * the last paragraph, so a project with a large gallery still shows
+     * every photo — just grouped neatly at the end instead of scattered
+     * through the text.
+     */
+    public static function interleaveImagesIntoHtml($html, $imageUrls, $altText = '', $paragraphInterval = 4)
+    {
+        $html = trim((string) $html);
+        $imageUrls = array_values(array_filter($imageUrls ?: []));
+
+        if ($html === '' || empty($imageUrls)) {
+            return $html;
+        }
+
+        $parts = preg_split('/(<\/p>)/i', $html, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+
+        $output = '';
+        $paragraphCount = 0;
+        $imageIndex = 0;
+
+        foreach ($parts as $part) {
+            $output .= $part;
+
+            if (strcasecmp($part, '</p>') === 0) {
+                $paragraphCount++;
+
+                if ($paragraphCount % $paragraphInterval === 0 && $imageIndex < count($imageUrls)) {
+                    $url = $imageUrls[$imageIndex];
+                    $alt = trim($altText . ($altText !== '' ? ' — image ' . ($imageIndex + 1) : ''));
+                    $output .= '<img src="' . e($url) . '" alt="' . e($alt) . '" loading="lazy" class="project-description-inline-img">';
+                    $imageIndex++;
+                }
+            }
+        }
+
+        $remainingImages = array_slice($imageUrls, $imageIndex);
+
+        if (!empty($remainingImages)) {
+            $output .= '<div class="project-description-closing-gallery">';
+
+            foreach ($remainingImages as $i => $url) {
+                $alt = trim($altText . ($altText !== '' ? ' — image ' . ($imageIndex + $i + 1) : ''));
+                $output .= '<img src="' . e($url) . '" alt="' . e($alt) . '" loading="lazy">';
+            }
+
+            $output .= '</div>';
+        }
+
+        return $output;
     }
 }

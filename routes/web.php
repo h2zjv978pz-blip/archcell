@@ -26,8 +26,12 @@ Route::get('search', [HomeController::class, 'getSearch'])->name('search');
 Route::get('contact', [HomeController::class, 'getContactPage'])->name('contact');
 Route::get('contact/consultation', [HomeController::class, 'getConsultationPage'])->name('consultation');
 Route::get('contact/meeting', [HomeController::class, 'getMeetingPage'])->name('meeting');
+Route::get('contact/testimonial', [HomeController::class, 'getTestimonialFormPage'])->name('testimonial-form');
 Route::get('about-us', [HomeController::class, 'getAboutUsPage'])->name('about-us');
+Route::get('terms', [HomeController::class, 'getTermsPage'])->name('terms');
+Route::get('privacy-policy', [HomeController::class, 'getPrivacyPage'])->name('privacy-policy');
 Route::get('video', [HomeController::class, 'getVideoPage'])->name('video');
+Route::get('gallery', [HomeController::class, 'getGalleryPage'])->name('gallery');
 Route::get('seismic-dashboard', [HomeController::class, 'getSeismicDashboardPage'])->name('seismic-dashboard');
 Route::get('projects', [FeProjectController::class, 'index'])->name('projects.index');
 Route::resource('projects', FeProjectController::class, ['only' => ['show']]);
@@ -47,11 +51,13 @@ Route::group(['prefix' => 'manage', 'as' => 'backend.', 'middleware' => 'auth.ad
     })->name('home');
 
     Route::any('tasks/{task}/{id?}', TaskController::class)->name('tasks');
+    Route::post('editor-image-upload', [TaskController::class, 'uploadEditorImage'])->name('editor-image-upload');
     Route::post('projects/sort', [ProjectController::class, 'sort'])->name('projects.sort');
     Route::resource('projects', ProjectController::class);
     Route::resource('project-categories', ProjectCategoryController::class);
     Route::post('research-and-publications/sort', [BlogController::class, 'sort'])->name('blogs.sort');
     Route::resource('research-and-publications', BlogController::class)->names('blogs');
+    Route::post('team-members/sort', [TeamMemberController::class, 'sort'])->name('team-members.sort');
     Route::resource('team-members', TeamMemberController::class);
     Route::resource('contact-messages', ContactMessageController::class, ['only' => ['index', 'show']]);
     Route::resource('consultations', ConsultationController::class, ['only' => ['index', 'show']]);

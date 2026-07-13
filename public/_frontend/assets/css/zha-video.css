@@ -207,6 +207,34 @@
     overflow: hidden;
 }
 
+.zha-video-grid-item-wrap {
+    position: relative;
+}
+.zha-video-grid-share {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--white-01);
+    font-size: .7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+.zha-video-grid-share:hover {
+    background: rgba(0, 0, 0, 0.75);
+}
+.zha-video-grid-share.copied {
+    background: var(--color-01, #d50000);
+}
+
 /* ---------- Reduced-data: skip the autoplaying video on metered/slow connections ---------- */
 .zha-video-page.zha-save-data .zha-video-bg {
     display: none;

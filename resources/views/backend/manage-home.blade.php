@@ -249,15 +249,24 @@
 
     <div class="card" id="testimonials">
         <div class="card-header">
-            <div class="card-title">Testimonials</div>
+            <div class="card-title">
+                Testimonials
+                @php $pendingCount = $data['testimonials']->filter(fn ($t) => $t->prop('status') !== 'approved')->count(); @endphp
+                @if($pendingCount)
+                    <span class="badge badge-warning">{{ $pendingCount }} pending review</span>
+                @endif
+            </div>
             <a href="{{ route('backend.tasks', ['task' => 'create-testimonial']) }}" class="btn btn-outline-primary pull-right"><i class="fa fa-plus"></i> Create Testimonial</a>
         </div>
         <div class="card-body">
+            <p class="text-muted">Client-submitted feedback from <code>/contact/testimonial</code> comes in as <strong>pending</strong> and won't appear on the site until approved.</p>
             <div class="table-responsive">
                 <table class="table table-sm table-nowrap">
                     <thead>
                     <tr>
                         <th>SL No.</th>
+                        <th>Status</th>
+                        <th>Sector</th>
                         <th>Person Name</th>
                         <th>Designation</th>
                         <th>Photo</th>
@@ -269,12 +278,24 @@
                     @foreach($data['testimonials'] as $testimonial)
                         <tr>
                             <td>#{{ $loop->index + 1 }}</td>
+                            <td>
+                                @if($testimonial->prop('status') === 'approved')
+                                    <span class="badge badge-success">Approved</span>
+                                @else
+                                    <span class="badge badge-warning">Pending</span>
+                                @endif
+                            </td>
+                            <td>{{ $testimonial->prop('sector', '-') }}</td>
                             <td>{{ $testimonial->prop('person', '-') }}</td>
                             <td>{{ $testimonial->prop('designation', '-') }}</td>
                             <td><img src="{{ $testimonial->getImageUrl('photo') }}" alt="Person Photo" style="max-width: 30%; max-height: 80px;"></td>
                             <td>{{ $testimonial->prop('testimonial') }}</td>
                             <td>
+                                @if($testimonial->prop('status') !== 'approved')
+                                    <a href="{{ route('backend.tasks', ['task' => 'approve-testimonial', 'id' => $testimonial->id]) }}" class="btn btn-sm btn-outline-success"><i class="fa fa-check"></i> Approve</a>
+                                @endif
                                 <a href="{{ route('backend.tasks', ['task' => 'edit-testimonial', 'id' => $testimonial->id]) }}" class="btn btn-sm btn-outline-primary"><i class="fa fa-edit"></i> Edit</a>
+                                <a href="{{ route('backend.tasks', ['task' => 'delete-testimonial', 'id' => $testimonial->id]) }}" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i> Delete</a>
                             </td>
                         </tr>
                     @endforeach

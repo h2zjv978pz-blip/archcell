@@ -22,6 +22,13 @@ class TeamMemberController extends Controller
         return view('backend.team-members.index', compact('team_members'));
     }
 
+    public function sort(Request $request)
+    {
+        $this->repo->sortTeamMembers($request);
+
+        return redirect()->route('backend.team-members.index');
+    }
+
     public function create()
     {
         $teams = $this->repo->listTeams();

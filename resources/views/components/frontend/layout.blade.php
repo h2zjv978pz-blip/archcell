@@ -5,10 +5,12 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Noto+Serif+Bengali:wght@400;500;600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="{{ asset('_frontend/assets/vendor/fontawesome/css/all.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="{{ asset('_frontend/assets/vendor/pe-icon-7-stroke/css/pe-icon-7-stroke.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Noto+Serif+Bengali:wght@400;500;600&display=swap">
         <link rel="stylesheet" href="{{ asset('_frontend/assets/vendor/fontawesome/css/all.css') }}">
         <link rel="stylesheet" href="{{ asset('_frontend/assets/vendor/pe-icon-7-stroke/css/pe-icon-7-stroke.css') }}">
     </noscript>
@@ -62,18 +64,33 @@
     <meta name="twitter:image" content="@yield('og-image', asset('_common/img/logo.png'))">
 
     <!-- Structured Data: Organization -->
+    @php
+        $schemaLogoUrl = $gData['siteSettings']?->prop('logo')
+            ? $gData['siteSettings']->getImageUrl('logo')
+            : asset('_common/img/logo.png');
+
+        $schemaSameAs = collect([
+            $gData['contactInfo']?->prop('facebookUrl'),
+            $gData['contactInfo']?->prop('twitterUrl'),
+            $gData['contactInfo']?->prop('linkedinUrl'),
+            $gData['contactInfo']?->prop('instagramUrl'),
+        ])->filter()->values();
+    @endphp
     <script type="application/ld+json">
     {
         "@@context": "https://schema.org",
-        "@@type": "ProfessionalService",
+        "@@type": ["Architect", "ProfessionalService"],
+        "@@id": "{{ url('/') }}#organization",
         "name": "arch_CELL",
-        "image": "{{ asset('_common/img/logo.png') }}",
+        "logo": "{{ $schemaLogoUrl }}",
+        "image": "{{ $schemaLogoUrl }}",
         "url": "{{ url('/') }}",
-        "description": "arch_CELL is a renowned architecture and engineering consultancy firm offering a whole spectrum of engineering and architectural design, planning and implementation solutions.",
+        "description": "arch_CELL is a renowned architecture and engineering consultancy firm in Bangladesh offering a whole spectrum of engineering and architectural design, planning and implementation solutions.",
         @if($gData['contactInfo']?->prop('hqAddress'))
         "address": {
             "@@type": "PostalAddress",
-            "streetAddress": "{{ $gData['contactInfo']?->prop('hqAddress') }}"
+            "streetAddress": "{{ $gData['contactInfo']?->prop('hqAddress') }}",
+            "addressCountry": "BD"
         },
         @endif
         @if($gData['contactInfo']?->prop('phoneNumber'))
@@ -82,7 +99,8 @@
         @if($gData['contactInfo']?->prop('email'))
         "email": "{{ $gData['contactInfo']?->prop('email') }}",
         @endif
-        "sameAs": []
+        "areaServed": "BD",
+        "sameAs": {!! $schemaSameAs->toJson() !!}
     }
     </script>
 
@@ -523,8 +541,9 @@
                     <li><i class="fa-solid fa-chevron-right"></i><a href="{{ route('about-us') }}">{{ \App\Helpers\Utils::lingual(['About Us', 'আমাদের সম্পর্কে']) }}</a></li>
                     <li><i class="fa-solid fa-chevron-right"></i><a href="{{ route('home') }}#services">{{ \App\Helpers\Utils::lingual(['Services', 'সেবা']) }}</a></li>
                     <li><i class="fa-solid fa-chevron-right"></i><a href="{{ route('team-members.index') }}">{{ \App\Helpers\Utils::lingual(['Team', 'টিম']) }}</a></li>
-                    <li><i class="fa-solid fa-chevron-right"></i><a href="#">{{ \App\Helpers\Utils::lingual(['Terms of service', 'শর্তাবলী']) }}</a></li>
-                    <li><i class="fa-solid fa-chevron-right"></i><a href="#">{{ \App\Helpers\Utils::lingual(['Privacy policy', 'প্রাইভেসি পলিসি']) }}</a></li>
+                    <li><i class="fa-solid fa-chevron-right"></i><a href="{{ route('testimonial-form') }}">{{ \App\Helpers\Utils::lingual(['Share Your Feedback', 'আপনার মতামত জানান']) }}</a></li>
+                    <li><i class="fa-solid fa-chevron-right"></i><a href="{{ route('terms') }}">{{ \App\Helpers\Utils::lingual(['Terms of service', 'শর্তাবলী']) }}</a></li>
+                    <li><i class="fa-solid fa-chevron-right"></i><a href="{{ route('privacy-policy') }}">{{ \App\Helpers\Utils::lingual(['Privacy policy', 'প্রাইভেসি পলিসি']) }}</a></li>
                 </ul>
             </div>
             {{--<div class="col-xl-4 col-md-6 col-sm-12 p-4">
@@ -562,18 +581,36 @@
                 </ul>
                 <div class="social-icons">
                     <ul>
-                        <li>
-                            <a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-                        </li>
-                        <li>
-                            <a href="#" target="_blank"><i class="fa-brands fa-twitter"></i></a>
-                        </li>
-                        <li>
-                            <a href="#" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
-                        </li>
-                        <li>
-                            <a href="#" target="_blank"><i class="fa-brands fa-facebook-messenger"></i></a>
-                        </li>
+                        @if($gData['contactInfo']?->prop('facebookUrl'))
+                            <li>
+                                <a href="{{ $gData['contactInfo']->prop('facebookUrl') }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                            </li>
+                        @endif
+                        @if($gData['contactInfo']?->prop('twitterUrl'))
+                            <li>
+                                <a href="{{ $gData['contactInfo']->prop('twitterUrl') }}" target="_blank" rel="noopener" aria-label="Twitter / X"><i class="fa-brands fa-twitter"></i></a>
+                            </li>
+                        @endif
+                        @if($gData['contactInfo']?->prop('whatsappNumber'))
+                            <li>
+                                <a href="https://wa.me/{{ $gData['contactInfo']->prop('whatsappNumber') }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                            </li>
+                        @endif
+                        @if($gData['contactInfo']?->prop('messengerUrl'))
+                            <li>
+                                <a href="{{ $gData['contactInfo']->prop('messengerUrl') }}" target="_blank" rel="noopener" aria-label="Messenger"><i class="fa-brands fa-facebook-messenger"></i></a>
+                            </li>
+                        @endif
+                        @if($gData['contactInfo']?->prop('linkedinUrl'))
+                            <li>
+                                <a href="{{ $gData['contactInfo']->prop('linkedinUrl') }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                            </li>
+                        @endif
+                        @if($gData['contactInfo']?->prop('instagramUrl'))
+                            <li>
+                                <a href="{{ $gData['contactInfo']->prop('instagramUrl') }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                            </li>
+                        @endif
                     </ul>
                 </div>
             </div>

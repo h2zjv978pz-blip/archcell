@@ -29,7 +29,19 @@ class TeamMemberRepository
     public function getTeamMembers()
     {
         return StorageItem::ofType('team_members')
+            ->orderByDesc('sort')
             ->get();
+    }
+
+    public function sortTeamMembers($request)
+    {
+        $count = count($request->sort_orders);
+
+        foreach ($request->sort_orders as $i => $team_member_id) {
+            $tm = $this->findTeamMember($team_member_id);
+            $tm->sort = $count - $i;
+            $tm->save();
+        }
     }
 
     public function getTeamMembersGrouped()

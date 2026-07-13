@@ -14,7 +14,7 @@
                         @include('backend.partials.form.input', ['name' => 'client', 'label' => 'Client Name'])
                         @include('backend.partials.form.input', ['name' => 'location', 'label' => 'Location'])
                         @include('backend.partials.form.input', ['name' => 'time', 'label' => 'Project Time'])
-                        @include('backend.partials.form.textarea', ['name' => 'description', 'label' => 'Project Description', 'row' => 10, 'wysiwyg' => true])
+                        @include('backend.partials.form.textarea', ['name' => 'description', 'label' => 'Project Description', 'row' => 10, 'wysiwyg' => true, 'help' => 'Click the picture icon in the toolbar (or drag & drop / paste an image) to place photos anywhere in the text.'])
 
                         @include('backend.partials.form.bangla-section', ['pairs' => [
                             ['source' => 'name', 'target' => 'name_bn', 'sourceWysiwyg' => false, 'targetWysiwyg' => false],

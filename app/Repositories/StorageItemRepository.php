@@ -206,6 +206,14 @@ class StorageItemRepository
     public function getTestimonials()
     {
         return StorageItem::ofType('testimonials')
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    public function getApprovedTestimonials()
+    {
+        return StorageItem::ofType('testimonials')
+            ->where('props->status', 'approved')
             ->get();
     }
 
@@ -222,9 +230,12 @@ class StorageItemRepository
             'person_bn'         => $request->person_bn ?? null,
             'designation'       => $request->designation,
             'designation_bn'    => $request->designation_bn ?? null,
+            'sector'            => $request->sector ?? null,
+            'sector_bn'         => $request->sector_bn ?? null,
             'testimonial'       => $request->testimonial,
             'testimonial_bn'    => $request->testimonial_bn ?? null,
             'photo'             => $photo ?? null,
+            'status'            => 'approved',
         ]);
         $testimonial->save();
     }
@@ -243,11 +254,40 @@ class StorageItemRepository
             'person_bn'         => $request->person_bn ?? null,
             'designation'       => $request->designation,
             'designation_bn'    => $request->designation_bn ?? null,
+            'sector'            => $request->sector ?? null,
+            'sector_bn'         => $request->sector_bn ?? null,
             'testimonial'       => $request->testimonial,
             'testimonial_bn'    => $request->testimonial_bn ?? null,
             'photo'             => $photo ?? $testimonial->prop('photo', null),
+            'status'            => $testimonial->prop('status', 'approved'),
         ]);
         $testimonial->save();
+    }
+
+    public function submitTestimonial($request)
+    {
+        $testimonial = new StorageItem();
+        $testimonial->type = 'testimonials';
+        $testimonial->setProps([
+            'person'            => $request->person,
+            'designation'       => $request->designation,
+            'email'             => $request->email ?? null,
+            'sector'            => $request->sector ?? null,
+            'testimonial'       => $request->testimonial,
+            'status'            => 'pending',
+            'ip'                => $request->ip(),
+        ]);
+        $testimonial->save();
+    }
+
+    public function approveTestimonial($id)
+    {
+        $testimonial = $this->findTestimonial($id);
+
+        if (!empty($testimonial)) {
+            $testimonial->setProps(['status' => 'approved']);
+            $testimonial->save();
+        }
     }
 
     public function deleteTestimonial(mixed $id)
