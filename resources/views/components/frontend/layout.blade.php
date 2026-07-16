@@ -21,7 +21,7 @@
 {{--    <link rel="stylesheet" href="{{ asset('_frontend/assets/css/perfect-scrollbar.css') }}">--}}
     <link rel="stylesheet" href="{{ asset('_frontend/assets/css/morph.css') }}?v=1.001">
     <link rel="stylesheet" href="{{ asset('_frontend/assets/vendor/fotorama-4.6.4/fotorama.css') }}">
-    <link rel="stylesheet" href="{{ asset('_frontend/assets/css/CustomStyle.css') }}?v=1.040">
+    <link rel="stylesheet" href="{{ asset('_frontend/assets/css/CustomStyle.css') }}?v=1.041">
 
     @if($gData['siteSettings']?->prop('favicon'))
         <link rel="icon" href="{{ $gData['siteSettings']->getImageUrl('favicon') }}">

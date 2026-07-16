@@ -1664,6 +1664,15 @@ footer .c-01:hover {
     transition: all .4s ease-in-out;
     background-color: var(--white-02);
 }
+.blog-box .zoom {
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+}
+.blog-box .zoom img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 
 .blog-info {
     font-family: 'Popins', sans-serif;
@@ -2394,16 +2403,8 @@ html[lang="bn"] .blog-d p {
         font-size: 1.5em;
     }
 
-    /* Research & Publications: gallery-style grid on mobile */
-    .blog-index .zoom {
-        aspect-ratio: 1 / 1;
-        overflow: hidden;
-    }
-    .blog-index .zoom img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
+    /* Research & Publications: hide the info bar on mobile for compactness
+       (the uniform square crop itself is now handled globally by .blog-box .zoom) */
     .blog-index .blog-info {
         display: none;
     }
