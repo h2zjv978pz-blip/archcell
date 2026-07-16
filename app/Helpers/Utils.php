@@ -173,13 +173,15 @@ class Utils
      * every $paragraphInterval paragraphs, so mobile readers aren't faced
      * with a wall of text. Deliberately places a single image per break
      * (never a cluster/grid) so the body reads as an elegant editorial
-     * article rather than a scattered photo dump. Any images left over once
-     * the paragraphs run out are appended as a closing gallery grid after
-     * the last paragraph, so a project with a large gallery still shows
-     * every photo — just grouped neatly at the end instead of scattered
-     * through the text.
+     * article rather than a scattered photo dump. Every image is wrapped in
+     * a link so it opens in the site's lightbox (magnific-popup via the
+     * .pop-up-gallery container) rather than just sitting there inert. Any
+     * images left over once the paragraphs run out are appended as a
+     * closing gallery grid after the last paragraph, so a project with a
+     * large gallery still shows every photo — just grouped neatly at the
+     * end instead of scattered through the text.
      */
-    public static function interleaveImagesIntoHtml($html, $imageUrls, $altText = '', $paragraphInterval = 4)
+    public static function interleaveImagesIntoHtml($html, $imageUrls, $altText = '', $paragraphInterval = 3)
     {
         $html = trim((string) $html);
         $imageUrls = array_values(array_filter($imageUrls ?: []));
@@ -203,7 +205,7 @@ class Utils
                 if ($paragraphCount % $paragraphInterval === 0 && $imageIndex < count($imageUrls)) {
                     $url = $imageUrls[$imageIndex];
                     $alt = trim($altText . ($altText !== '' ? ' — image ' . ($imageIndex + 1) : ''));
-                    $output .= '<img src="' . e($url) . '" alt="' . e($alt) . '" loading="lazy" class="project-description-inline-img">';
+                    $output .= '<a href="' . e($url) . '" class="pop-img-link"><img src="' . e($url) . '" alt="' . e($alt) . '" loading="lazy" class="project-description-inline-img"></a>';
                     $imageIndex++;
                 }
             }
@@ -216,7 +218,7 @@ class Utils
 
             foreach ($remainingImages as $i => $url) {
                 $alt = trim($altText . ($altText !== '' ? ' — image ' . ($imageIndex + $i + 1) : ''));
-                $output .= '<img src="' . e($url) . '" alt="' . e($alt) . '" loading="lazy">';
+                $output .= '<a href="' . e($url) . '" class="pop-img-link"><img src="' . e($url) . '" alt="' . e($alt) . '" loading="lazy"></a>';
             }
 
             $output .= '</div>';

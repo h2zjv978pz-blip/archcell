@@ -1572,6 +1572,12 @@ footer .c-01:hover {
     position: relative;
     z-index: 1;
 }
+.team-img img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    display: block;
+}
 .team-social-icon-box{
     position: absolute;
     bottom: 0;
@@ -2501,6 +2507,14 @@ html[lang="bn"] .blog-d p {
     margin: 20px 0;
 }
 
+/* The auto-inserted photos are wrapped in a link that opens the site's
+   lightbox (.pop-up-gallery + magnific-popup) — this keeps that link from
+   introducing unwanted inline spacing and shows a pointer cursor as a
+   click affordance. */
+.project-description a.pop-img-link {
+    display: block;
+}
+
 /* One elegant, uncropped photo auto-inserted every few paragraphs of a long
    project description — left-aligned with the text, never a scattered grid
    or centered floating block, so the text keeps a clean, readable rhythm. */
@@ -2512,6 +2526,12 @@ html[lang="bn"] .blog-d p {
     margin: 40px 0;
     border-radius: 10px;
     box-shadow: 0 12px 28px rgba(0, 0, 0, .14);
+    cursor: pointer;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.project-description-inline-img:hover {
+    transform: scale(1.015);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .2);
 }
 @media (max-width: 575px) {
     .project-description-inline-img {
@@ -2537,6 +2557,12 @@ html[lang="bn"] .blog-d p {
     object-fit: cover;
     border-radius: 8px;
     box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
+    cursor: pointer;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.project-description-closing-gallery img:hover {
+    transform: scale(1.03);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, .18);
 }
 @media (max-width: 575px) {
     .project-description-closing-gallery {

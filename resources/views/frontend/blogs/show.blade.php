@@ -45,7 +45,17 @@
                             </div>
                         @endif
 
-                        {!! $blog->prop('body') !!}
+                        @php
+                            $blogGalleryUrls = collect($blog->getJson('props', 'gallery_images', []))
+                                ->map(fn ($img) => $blog->getImageLink($img))
+                                ->all();
+                            $blogBodyHtml = \App\Helpers\Utils::interleaveImagesIntoHtml(
+                                $blog->prop('body'),
+                                $blogGalleryUrls,
+                                $blog->prop('title')
+                            );
+                        @endphp
+                        <div class="project-description pop-up-gallery">{!! $blogBodyHtml !!}</div>
                     </div>
                     <div class="col-lg-4 mt-4 mt-lg-0">
                         <h4 class="op-header">{{ \App\Helpers\Utils::lingual(['Other Posts', 'আরও প্রকাশনা']) }}</h4>

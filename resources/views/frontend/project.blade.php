@@ -98,7 +98,7 @@
                         );
                     @endphp
                     <h3 class="mt-5">{{ \App\Helpers\Utils::lingual(['Project Summary', 'প্রজেক্ট সারসংক্ষেপ']) }}</h3>
-                    <div class="mt-3 project-description">{!! $descriptionHtml !!}</div>
+                    <div class="mt-3 project-description pop-up-gallery">{!! $descriptionHtml !!}</div>
                 @endif
             </div>
         </section>
